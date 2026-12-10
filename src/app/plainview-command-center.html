@@ -4103,7 +4103,7 @@ function positionCardActions(p, index) {
   const ticker = escapeHtml(JSON.stringify(p.id)).replace(/'/g, '&#39;');
   return '<div class="pv-position-actions" aria-label="Position actions" role="group">'
     + '<button type="button" class="ca-btn pv-recheck" onclick="goDecide(' + ticker + ')">Re-check</button>'
-    + '<button type="button" class="ca-btn" onclick="toggleIntelBrief(' + ticker + ')">Intel</button>'
+    + '<button type="button" class="ca-btn" onclick="toggleIntelBrief(' + ticker + ', true)">Intel</button>'
     + '<button type="button" class="ca-btn" onclick="openEdit(' + index + ')">Edit</button>'
     + '<button type="button" class="ca-btn del" onclick="deletePos(' + index + ')">Delete</button></div>';
 }
@@ -4499,7 +4499,7 @@ function renderPositions() {
           </div>
       ${positionCardActions(p, i)}
       ${positionCardResearch(p)}
-      ${isCrypto(p) ? `<details class="pv-position-panel pv-asset-metrics"${_detailsOpenAttr(p.id + ':position-asset')}><summary>Crypto metrics</summary><div class="pv-position-panel-body">${isCrypto(p) ? (() => {
+      ${isCrypto(p) ? `<details class="pv-position-panel pv-asset-metrics"${_detailsOpenAttr(p.id + ':position-asset')}><summary>Crypto metrics</summary><div class="pv-position-panel-body">${(() => {
             const athPct = p.cryptoAthPct || 0;
             const athBarW = Math.max(0, Math.min(100, 100 + athPct));
             const supplyPct = p.cryptoMaxSupply ? (p.cryptoCirculating / p.cryptoMaxSupply * 100) : null;
@@ -4511,7 +4511,7 @@ function renderPositions() {
             </div>
             <div style="margin:4px 0 6px"><div style="font-size:9px;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px">From ATH ${athPct.toFixed(0)}% — recovery bar</div><div style="background:var(--surface2);border-radius:3px;height:5px;overflow:hidden"><div style="height:100%;width:${athBarW.toFixed(1)}%;background:${athBarW>70?'var(--green)':athBarW>40?'var(--yellow)':'var(--red)'};transition:width .4s"></div></div></div>
             ${supplyPct !== null ? `<div class="cst" style="margin-bottom:6px"><div class="cst-l">Supply</div><div class="cst-v">${supplyPct.toFixed(0)}% of max circulating — ${(p.cryptoCirculating/1e9).toFixed(2)}B / ${(p.cryptoMaxSupply/1e9).toFixed(2)}B</div></div>` : ''}`;
-          })() : ''}</div></details>` : ''}
+          })()}</div></details>` : ''}
     </article>`;
   }).join('');
 
@@ -13498,16 +13498,18 @@ function ppSkip() {
   if (cb) cb();
 }
 
-function toggleIntelBrief(ticker) {
-  if (openIntelBriefTicker === ticker) { openIntelBriefTicker = null; renderAll(); return; }
+function toggleIntelBrief(ticker, fromPosition = false) {
+  if (!fromPosition && openIntelBriefTicker === ticker) { openIntelBriefTicker = null; renderAll(); return; }
   requireProfile(() => {
     openIntelBriefTicker = ticker;
-    window.openCardDetails = window.openCardDetails || new Set();
-    window.openCardDetails.add(ticker + ':position-research');
-    window.openCardDetails.add(ticker + ':position-intel');
+    if (fromPosition) {
+      window.openCardDetails = window.openCardDetails || new Set();
+      window.openCardDetails.add(ticker + ':position-research');
+      window.openCardDetails.add(ticker + ':position-intel');
+    }
     const cached = intelBriefCache[ticker];
     const fresh = cached && cached.ai && !cached.loading && (Date.now() - new Date(cached.timestamp).getTime() < 10 * 60 * 1000);
-    if (fresh) { renderAll(); return; }
+    if (fresh || cached?.loading) { renderAll(); return; }
     generateIntelBrief(ticker);
   });
 }
