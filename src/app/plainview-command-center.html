@@ -1130,17 +1130,35 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 #tab-dashboard .dd-panel-h{font-size:.875rem;letter-spacing:0}
 
 /* Portfolio position cards */
-#pos-grid .pv-position-card{padding:clamp(13px,1.7vw,22px)}
-#pos-grid .pv-position-card .card-top{margin-bottom:12px}
+#pos-grid .pv-position-card{padding:clamp(13px,1.7vw,22px);border-left-color:var(--border);border-radius:13px;container-type:inline-size}
+#pos-grid .pv-position-card .card-top{margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid var(--border)}
+.pv-position-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,.84fr);grid-template-areas:"reading metrics";gap:clamp(12px,2vw,22px);align-items:start;margin-bottom:13px}
+.pv-position-workspace>.pv-position-metrics{grid-area:metrics;margin:0}
+.pv-position-reading{grid-area:reading;min-width:0;overflow-wrap:anywhere;padding:1px 0}
+.pv-position-reading header{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.pv-position-reading-label{font:700 .6875rem/1.35 var(--mono);letter-spacing:.05em;color:var(--text2)}
+.pv-position-reading-verdict{font:700 .6875rem/1.35 var(--ui);padding:3px 7px;border-radius:5px;background:var(--surface2);color:var(--text)}
+.pv-position-reading p{font:700 clamp(.94rem,1.35vw,1.12rem)/1.42 var(--ui);color:var(--text);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pv-position-reading .pv-position-checkpoint{font:500 .79rem/1.45 var(--ui);color:var(--text2);border-top:1px solid var(--border);margin-top:8px;padding-top:8px}
+.pv-position-reading .pv-position-checkpoint b{color:var(--text);margin-right:4px}
+@container(max-width:580px){
+  .pv-position-workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"metrics" "reading"}
+}
+@supports not (container-type:inline-size){
+  @media(max-width:790px){.pv-position-workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"metrics" "reading"}}
+}
 #pos-grid .pv-position-card .cname{font:700 .9375rem/1.4 var(--ui)}
 #pos-grid .pv-position-card .cval{font-size:1rem}
 #pos-grid .pv-position-card .cpnl{font-size:.8125rem}
 .pv-position-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:10px}
 .pv-position-actions .ca-btn{padding:5px 10px;min-height:34px;font-size:.75rem}
 .pv-position-actions .pv-recheck{color:var(--green);border-color:var(--green-dim);background:var(--green-dim)}
-.pv-position-metrics.cstats-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,.9fr) minmax(0,1.8fr);gap:6px;margin:0 0 10px}
-.pv-position-metrics .cst{min-width:0;overflow-wrap:anywhere}
-.pv-position-metrics .cst:nth-child(n){order:0}
+.pv-position-metrics.cstats-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:5px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.pv-position-metrics>.cst{min-width:0;overflow-wrap:anywhere;order:0;border-radius:6px}
+.pv-position-metrics>.cst:first-child,.pv-position-metrics>.cst:last-child{grid-column:1/-1}
+.pv-position-metrics>.cst:last-child{padding:0;background:transparent}
+.pv-position-metrics .perf-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pv-position-panel:first-child>summary{background:color-mix(in srgb,var(--green) 7%,var(--surface));border-radius:8px}
 .pv-position-panels{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:8px}
 .pv-position-panel{min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--surface);font-family:var(--ui)}
 .pv-position-panel>summary{min-height:43px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:7px 11px;cursor:pointer;color:var(--text);font-size:.8125rem;font-weight:650;list-style:none}
@@ -1158,8 +1176,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .pv-asset-metrics{margin-top:8px}
 .pv-asset-metrics .cstats{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){
-  .pv-position-metrics.cstats-main{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .pv-position-metrics .cst:nth-child(4){grid-column:1/-1}
   .pv-position-panels{grid-template-columns:minmax(0,1fr)}
   .pv-position-actions{justify-content:flex-start}
   .pv-position-actions .ca-btn{min-height:42px}
@@ -4108,7 +4124,19 @@ function positionCardActions(p, index) {
     + '<button type="button" class="ca-btn del" onclick="deletePos(' + index + ')">Delete</button></div>';
 }
 
-function positionCardResearch(p) {
+function positionCardReading(p) {
+  const result = thesisStatusCache[p.id];
+  const scorecard = result?.scorecard;
+  const verdict = scorecard ? _verdictBadge(scorecard.verdict) : result?.status ? thesisStatusMeta(result.status) : null;
+  const primary = scorecard?.criticalUnknown || p.thesis || 'Add a thesis to see what supports it and what could change it.';
+  return '<section class="pv-position-reading" aria-label="Plainview NEXUS"><header><span class="pv-position-reading-label">PLAINVIEW NEXUS</span>'
+    + (verdict ? '<span class="pv-position-reading-verdict" style="color:' + verdict.c + '">' + escapeHtml(verdict.label) + '</span>' : '')
+    + '</header><p>' + escapeHtml(stripMd(primary)) + '</p>'
+    + (p.catalyst ? '<p class="pv-position-checkpoint"><b>Next checkpoint</b> ' + escapeHtml(stripMd(p.catalyst)) + '</p>' : '')
+    + '</section>';
+}
+
+function positionCardResearch(p, showVerdict = true) {
   const id = p.id;
   const brief = intelBriefCache[id];
   const thesis = typeof p.thesis === 'string' && p.thesis.trim();
@@ -4129,7 +4157,7 @@ function positionCardResearch(p) {
   ].join('');
   return '<div class="pv-position-alert">' + nexusContradictionAlert(id) + '</div>'
     + '<div class="pv-position-panels"><details class="pv-position-panel"' + _detailsOpenAttr(id + ':position-research') + '>'
-    + '<summary>Thesis &amp; evidence' + (verdict ? '<span class="pv-position-panel-meta">' + escapeHtml(verdict) + '</span>' : '') + '</summary>'
+    + '<summary>Thesis &amp; evidence' + (showVerdict && verdict ? '<span class="pv-position-panel-meta">' + escapeHtml(verdict) + '</span>' : '') + '</summary>'
     + '<div class="pv-position-panel-body">' + intelDetails
     + (p.catalyst ? '<div class="ccat">' + escapeHtml(p.catalyst) + '</div>' : '')
     + (thesis ? '<div class="cthesis">' + escapeHtml(p.thesis) + '</div>' : '<p class="pv-position-note">No thesis saved.</p>')
@@ -4415,7 +4443,6 @@ function renderPositions() {
         const eD5 = Number.isFinite(perf.d5) ? perf.d5 : null;
         const eMo1 = Number.isFinite(perf.mo1) ? perf.mo1 : null;
         const eMo3 = Number.isFinite(perf.mo3) ? perf.mo3 : null;
-        const eHasPerf = eTodayPct!==null||eD5!==null||eMo1!==null||eMo3!==null;
         const epc = (lbl, v) => v === null
           ? `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val flat">—</span></div>`
           : `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val ${v>1?'up':v<-1?'dn':'flat'}">${v>=0?'+':''}${fmtPct(v)}%</span></div>`;
@@ -4425,10 +4452,7 @@ function renderPositions() {
                 <div class="cst"><div class="cst-l">${isCrypto(p)?'Price / Coin':'Price'}</div><div class="cst-v">${renderPriceCellHtml(p, p.currency)}</div></div>
                 <div class="cst"><div class="cst-l">${_unitLabel(p)}</div><div class="cst-v priv-amt">${p.shares.toLocaleString('en',{maximumFractionDigits:isCrypto(p)?6:0})}</div></div>
                 <div class="cst"><div class="cst-l">Avg Cost</div><div class="cst-v priv-amt">${cs}${p.avg.toFixed(2)}</div></div>
-                <div class="cst" style="overflow:visible">${eHasPerf
-                  ? `<div class="perf-stat-grid">${epc('Today',eTodayPct)}${epc('5D',eD5)}${epc('1Mo',eMo1)}${epc('3Mo',eMo3)}</div>`
-                  : `<div class="cst-l">Status</div><div class="cst-v">${statusBadge(p.status)}</div>`
-                }</div>
+                <div class="cst" style="overflow:visible"><div class="perf-stat-grid">${epc('Today',eTodayPct)}${epc('5D',eD5)}${epc('1Mo',eMo1)}${epc('3Mo',eMo3)}</div></div>
               </div>
           ${positionCardResearch(p)}
         </div>`;
@@ -4470,7 +4494,6 @@ function renderPositions() {
     const _pc = (lbl, v) => v === null
       ? `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val flat">—</span></div>`
       : `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val ${v>1?'up':v<-1?'dn':'flat'}">${v>=0?'+':''}${fmtPct(v)}%</span></div>`;
-    const _hasPerf = _todayPct!==null||_d5!==null||_mo1!==null||_mo3!==null;
     return `<article class="card pv-position-card ${cls}" data-sec-ticker="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.id)} position">
       <div class="card-top" style="align-items:center">
         <div class="card-tl" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -4488,17 +4511,17 @@ function renderPositions() {
           <div class="cpnl priv-amt ${gain>=0?'up':'dn'}">${gain>=0?'+':''}${fmt(gain,cs)} (${gain>=0?'+':''}${pct.toFixed(1)}%)</div>
         </div>
       </div>
+      <div class="pv-position-workspace">
       <div class="cstats cstats-main pv-position-metrics">
             <div class="cst"><div class="cst-l">${isCrypto(p)?'Price / Coin':'Price'}</div><div class="cst-v">${renderPriceCellHtml(p, p.currency)}</div></div>
             <div class="cst"><div class="cst-l">${_unitLabel(p)}</div><div class="cst-v priv-amt">${p.shares.toLocaleString('en',{maximumFractionDigits:isCrypto(p)?6:0})}</div></div>
             <div class="cst"><div class="cst-l">Avg Cost</div><div class="cst-v priv-amt">${cs}${p.avg.toFixed(2)}</div></div>
-            <div class="cst" style="overflow:visible">${_hasPerf
-              ? `<div class="perf-stat-grid">${_pc('Today',_todayPct)}${_pc('5D',_d5)}${_pc('1Mo',_mo1)}${_pc('3Mo',_mo3)}</div>`
-              : `<div class="cst-l">Status</div><div class="cst-v">${statusBadge(p.status)}</div>`
-            }</div>
+            <div class="cst" style="overflow:visible"><div class="perf-stat-grid">${_pc('Today',_todayPct)}${_pc('5D',_d5)}${_pc('1Mo',_mo1)}${_pc('3Mo',_mo3)}</div></div>
           </div>
+      ${positionCardReading(p)}
+      </div>
+      ${positionCardResearch(p, false)}
       ${positionCardActions(p, i)}
-      ${positionCardResearch(p)}
       ${isCrypto(p) ? `<details class="pv-position-panel pv-asset-metrics"${_detailsOpenAttr(p.id + ':position-asset')}><summary>Crypto metrics</summary><div class="pv-position-panel-body">${(() => {
             const athPct = p.cryptoAthPct || 0;
             const athBarW = Math.max(0, Math.min(100, 100 + athPct));
