@@ -360,6 +360,10 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
   .pv-example-list{display:flex;gap:8px;flex-wrap:wrap}
   .pv-example-list button{min-height:44px;padding:8px 12px;background:#eef5ee;border:1px solid var(--pv-line);border-radius:8px;color:var(--pv-accent);font:700 .875rem var(--mono);cursor:pointer}
   .pv-example-list button:hover{background:#dceade}
+  .pv-example-list button[data-compare]{font-family:var(--ui)}
+  .pv-search-error{grid-column:1/-1;margin:0;color:var(--red);font:500 .875rem/1.45 var(--ui)}
+  .pv-search-error:empty{display:none}
+  html:not(.embed) .pv-search-error{color:#9a2632}
   html.embed .pv-examples,.pv-search-area.has-scan .pv-examples{display:none}
   html:not(.embed) #showcase{background:#101b1a;padding:clamp(16px,3vw,32px);border-radius:18px}
   .pv-market-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -393,18 +397,20 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
   </div>
 
   <aside class="pv-examples" aria-label="Example searches">
-    <p>Try a ticker</p><div class="pv-example-list">
+    <p>Try a scan or comparison</p><div class="pv-example-list">
       <button type="button" data-t="NVDA">NVDA</button><button type="button" data-t="VTI">VTI</button><button type="button" data-t="BTC-USD">BTC-USD</button>
+      <button type="button" data-compare="NVDA vs AMD">Compare NVDA and AMD</button>
     </div>
   </aside>
-  <div class="search" role="search" aria-label="Ticker research">
+  <form class="search" id="pv-xray-search" role="search" aria-label="Ticker research">
     <div class="search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-      <input id="q" placeholder="NVDA, TSLA, BTC-USD…" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Enter a ticker" inputmode="text" enterkeyhint="search">
+      <input id="q" placeholder="NVDA or NVDA vs AMD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Enter one ticker or two tickers separated by vs" aria-describedby="pv-xray-error" inputmode="text" enterkeyhint="search">
     </div>
-    <button class="btn-go" id="go">Analyze ticker</button>
-    <button class="btn-clear hidden" id="clearAll">Clear all</button>
-  </div>
+    <button type="submit" class="btn-go" id="go">Analyze ticker</button>
+    <button type="button" class="btn-clear hidden" id="clearAll">Clear all</button>
+  </form>
+  <p class="pv-search-error" id="pv-xray-error" role="alert"></p>
 
   </section>
   <div id="results"></div>
@@ -510,18 +516,18 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
       +trendRow+verdict+bd.inline+'<div id="peers-'+esc(d.symbol)+'" class="xr-peers"></div>'+note;
   }
 
-  function renderCard(d){
+  function renderCard(d, requestedTicker){
     var m=d.metrics||[], get=function(l){var x=m.find(function(y){return y.label===l;});return x?x.value:'';};
     var sub=[get('Sector')||d.sector||'',get('Industry')||d.industry||''].filter(Boolean).join(' · ');
     var sc=scoreColor(d.score);
     var bd=breakdownHtml(d.scoreComponents||{}, d.scoreKind); // for the hover popup on the score
-    var sym=d.symbol, on=compareSel.indexOf(sym)>=0;
+    var sym=d.symbol, on=compareSel.indexOf(requestedTicker)>=0;
     var avFs=(sym.length<=3)?22:((sym.length<=4)?18:((sym.length<=5)?15:((sym.length<=6)?13:11)));
     return '<div class="xr-card" id="card-'+esc(sym)+'">'
       +'<div class="xr-head"><div class="xr-id"><div class="xr-avatar" style="font-size:'+avFs+'px">'+esc(sym)+'</div>'
         +'<div><div class="xr-name">'+esc(d.name||sym)+'</div><div class="xr-brand">Plainview X-Ray</div><div class="xr-sub">'+esc(sub)+'</div></div></div>'
         +'<div class="xr-tools"><div class="xr-actions"><button class="xr-btn" title="Snapshot to clipboard" onclick="snapCard(\''+esc(sym)+'\')">'+CAM+'</button>'
-          +'<button class="xr-btn'+(on?' on':'')+'" title="Compare (pick 2)" onclick="toggleCmp(\''+esc(sym)+'\')">⇄</button></div>'
+          +'<button type="button" class="xr-btn'+(on?' on':'')+'" title="Compare '+esc(requestedTicker)+'" aria-label="Compare '+esc(requestedTicker)+'" aria-pressed="'+on+'" onclick="toggleCmp(\''+esc(requestedTicker)+'\')">⇄</button></div>'
           +'<div class="xr-score-wrap"><div class="xr-score" style="color:'+sc+'">'+scoreNum(d)+'<span>/10</span>'+scoreLblHtml(d,sc)+'</div>'+bd.pop+'</div></div></div>'
       +xrBody(d)
       +xrSeoBrief(d)
@@ -1225,7 +1231,7 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
       +'<div class="xcs-foot"><span>plainviewintel.com</span><span class="xcs-acts"><button class="xr-btn" title="Save head-to-head" onclick="snapCompare()">'+CAM+'</button> <button class="xr-btn" title="Clear" onclick="clearCmp()">✕</button></span></div></div>';
   }
 
-  function loadCard(t){return '<div class="xr-loading">Scanning '+esc(t)+'…</div>';}
+  function loadCard(t){return '<div class="xr-loading" role="status">Scanning '+esc(t)+'…</div>';}
   function errCard(t,m){return '<div class="xr-err">'+esc(m||('Could not scan '+t))+'</div>';}
 
   function renderAll(){
@@ -1238,12 +1244,16 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     var html='';
     if(h2h){
       var a=scanned.find(function(s){return s.t===compareSel[0];}), b=scanned.find(function(s){return s.t===compareSel[1];});
-      if(a&&b&&!a.data._err&&!a.data._loading&&!b.data._err&&!b.data._loading) html+=compareTable(a.data,b.data);
+      if(a&&b){
+        if(a.data._loading||b.data._loading) html+='<p class="xr-cmp-hint" role="status">Preparing comparison…</p>';
+        else if(a.data._err||b.data._err) html+='<p class="xr-cmp-hint">Both scans must load to compare. Search again for the unavailable ticker to retry.</p>';
+        else html+=compareTable(a.data,b.data);
+      }
     } else if(scanned.length>=2){
       // Discoverability nudge — let users know the ⇄ on any card pairs two of them up.
       html+='<div class="xr-cmp-hint">⇄&nbsp; Hit <b>Compare</b> on any two cards to see them head-to-head at the top.</div>';
     }
-    html+=scanned.map(function(s){return s.data._loading?loadCard(s.t):(s.data._err?errCard(s.t,s.data._err):renderCard(s.data));}).join('');
+    html+=scanned.map(function(s){return s.data._loading?loadCard(s.t):(s.data._err?errCard(s.t,s.data._err):renderCard(s.data,s.t));}).join('');
     results.innerHTML=html;
     // Lazy-load each card's recent SEC filings (cached, so re-renders don't re-fetch). Skip crypto/errors.
     scanned.forEach(function(s){ if(!s.data._loading && !s.data._err && !isCryptoSym(s.t)) loadXraySec(s.t,s.data.name||null); });
@@ -1359,7 +1369,14 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     var url=isCryptoSym(t)?('/api/crypto?card='+encodeURIComponent(t)):('/api/xray/'+encodeURIComponent(t));
     try{var r=await fetch(url,{cache:'no-store'});if(r.status===429)return{_err:'Busy — try again in a minute.'};if(!r.ok)return{_err:'Could not scan '+t+'.'};var d=await r.json();return (d&&d.symbol)?d:{_err:'No data for '+t+'.'};}catch(e){return{_err:'Could not reach the scanner.'};}
   }
-  async function fetchInto(t){var d=await scanOne(t);var s=scanned.find(function(x){return x.t===t;});if(s)s.data=d;renderAll();}
+  async function fetchInto(t){
+    const scan = scanned.find(row => row.t === t);
+    if (!scan) return;
+    const data = await scanOne(t);
+    if (!scanned.includes(scan)) return;
+    scan.data = data;
+    renderAll();
+  }
 
   // ── Soft signup gate ───────────────────────────────────────────────────────
   // Anonymous visitors get SCAN_CAP free X-Rays; after that a signup prompt blocks the NEXT new scan
@@ -1371,7 +1388,8 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
   function bumpAnon(){try{localStorage.setItem('pv_anon_scans',anonScans()+1);}catch(_){}}
   function showGate(){
     var used=anonScans();
-    results.innerHTML='<div class="xr-gate">'
+    if(results.querySelector('.xr-gate')) return;
+    results.innerHTML='<div class="xr-gate" role="status">'
       +'<div class="xr-gate-eyebrow">You have X-rayed '+used+' tickers</div>'
       +'<h3>Create a free account to keep scanning.</h3>'
       +'<p>Unlimited X-Rays, plus track your holdings, theses & catalysts — and stress-test any thesis against the facts.</p>'
@@ -1381,15 +1399,34 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  function go(t){
-    t=(t||'').trim().toUpperCase(); if(!/^[A-Z0-9.\-]{1,12}$/.test(t))return;
-    var isNew=!scanned.some(function(s){return s.t===t;});
-    if(GATED && isNew && anonScans()>=SCAN_CAP){ input.value=''; showGate(); return; }
-    input.value='';  // refresh the box — the card below already shows the ticker; ready for the next scan
-    if(GATED && isNew) bumpAnon();
-    scanned=scanned.filter(function(s){return s.t!==t;});  // de-dupe
-    scanned.unshift({t:t,data:{_loading:true}});           // newest first
-    syncUrl(); renderAll(); fetchInto(t);
+  function scanTickers(query){
+    const tickers = String(query || '').trim().toUpperCase().split(/\s+VS\.?\s+/);
+    if (tickers.length > 2 || tickers.some(ticker => !/^[A-Z0-9][A-Z0-9.\-]{0,11}$/.test(ticker))) return null;
+    if (tickers.length === 2 && tickers[0] === tickers[1]) return null;
+    return tickers;
+  }
+  function searchError(message){
+    document.getElementById('pv-xray-error').textContent = message;
+    if (message) input.setAttribute('aria-invalid','true');
+    else input.removeAttribute('aria-invalid');
+  }
+  function go(query){
+    const tickers = scanTickers(query);
+    if (!tickers) {
+      searchError('Enter one ticker or two different tickers separated by “vs”, for example NVDA vs AMD.');
+      return;
+    }
+    searchError('');
+    const newCount = tickers.filter(ticker => !scanned.some(row => row.t === ticker)).length;
+    if (GATED && newCount && anonScans()+newCount>SCAN_CAP) { showGate(); return; }
+    if (GATED) for (let i=0;i<newCount;i++) bumpAnon();
+    input.value = '';
+    scanned = tickers.map(ticker => ({t:ticker,data:{_loading:true}}))
+      .concat(scanned.filter(row => !tickers.includes(row.t)));
+    if (tickers.length === 2) compareSel = tickers;
+    syncUrl();
+    renderAll();
+    tickers.forEach(fetchInto);
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function toggleCmp(t){
@@ -1688,7 +1725,7 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     if(Array.isArray(d.spark)){ render(); }
     else { fetch('/api/chart/'+encodeURIComponent(id)+'?r='+activeRange).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j&&j.points&&j.points.length>1) d.spark=j.points.map(function(p){return p.c;});}).catch(function(){}).then(render); }
   }
-  function goLanding(){scanned=[];compareSel=[];history.pushState({},'','/x-ray');renderAll();input.value='';window.scrollTo({top:0,behavior:'smooth'});}
+  function goLanding(){scanned=[];compareSel=[];history.pushState({},'','/x-ray');renderAll();input.value='';searchError('');window.scrollTo({top:0,behavior:'smooth'});}
 
   function mergeCrypto(parts){var out=[];for(var i=0;i<parts.length;i++){if(i+1<parts.length&&/^(USD|CAD|USDT)$/.test(parts[i+1])){out.push(parts[i]+'-'+parts[i+1]);i++;}else out.push(parts[i]);}return out;}
   function parsePath(){
@@ -1701,12 +1738,12 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     var pp=parsePath();
     if(pp.list.length){
       scanned=pp.list.map(function(t){return{t:t,data:{_loading:true}};});
-      if(pp.mode==='compare')compareSel=pp.list.slice(0,2);
+      compareSel=pp.mode==='compare'?pp.list.slice(0,2):[];
       input.value=pp.list.join(pp.mode==='compare'?' vs ':' ');
       renderAll();
       pp.list.forEach(fetchInto);
       syncUrl(); // reflect the loaded ticker(s) up to the parent URL bar (covers "Open X-Ray" + direct links)
-    } else { renderAll(); }
+    } else { scanned=[];compareSel=[];input.value='';searchError('');renderAll(); }
   }
 
   // Live public market lists (free, globally cached) — top picks / trending / watching / candidates.
@@ -1738,28 +1775,44 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
           const change = typeof row.changePct === 'number' && Number.isFinite(row.changePct)
             ? ' · ' + (row.changePct > 0 ? '+' : '') + row.changePct.toFixed(1) + '%' : '';
           button.textContent = row.symbol + change;
-          if (row.name) button.title = String(row.name);
+          const quote = typeof row.quoteAsOf === 'number' ? new Date(row.quoteAsOf) : null;
+          const quoteLabel = quote && Number.isFinite(quote.getTime())
+            ? 'Quote from ' + quote.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}) : '';
+          if (row.name || quoteLabel) button.title = [row.name,quoteLabel].filter(Boolean).join(' · ');
           return button;
         });
         host.replaceChildren(...buttons);
         host.closest('[data-market-group]').hidden = buttons.length === 0;
         found = found || buttons.length > 0;
       }
-      const asOf = typeof data.asOf === 'number' && Number.isFinite(data.asOf) ? new Date(data.asOf) : null;
-      status.textContent = !found ? 'No market activity was returned.'
-        : asOf && Number.isFinite(asOf.getTime()) ? 'Snapshot from ' + asOf.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}) : 'Market snapshot';
-      retry.hidden = found;
+      const formatTime = value => typeof value === 'number' && Number.isFinite(value)
+        && Number.isFinite(new Date(value).getTime())
+        ? new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}) : '';
+      const snapshotTime = formatTime(data.asOf);
+      const quoteTime = formatTime(data.marketAsOf);
+      const snapshot = snapshotTime ? 'Snapshot from ' + snapshotTime : 'Market snapshot';
+      const latestQuote = quoteTime ? ' Latest quote: ' + quoteTime + '.' : '';
+      if (data.status === 'stale') status.textContent = 'Saved snapshot. ' + snapshot + '.' + latestQuote;
+      else if (data.status === 'partial') status.textContent = found
+        ? 'Limited market coverage. ' + snapshot + '.' + latestQuote
+        : 'Limited market coverage. No activity was returned by the available feeds.';
+      else if (data.status === 'unavailable') status.textContent = 'Market activity is temporarily unavailable. Ticker research is still available.';
+      else status.textContent = found ? snapshot + '.' + latestQuote : 'No market activity was returned.';
+      retry.hidden = found && !['stale','partial','unavailable'].includes(data.status);
     } catch {
       status.textContent = 'Market activity is temporarily unavailable. Ticker research is still available.';
       retry.hidden = false;
     }
   }
   document.getElementById('pv-market-retry').addEventListener('click',loadMarketMovers);
-  document.getElementById('go').addEventListener('click',function(){go(input.value);});
+  document.getElementById('pv-xray-search').addEventListener('submit',function(event){event.preventDefault();go(input.value);});
   document.getElementById('clearAll').addEventListener('click',function(){ if(compareSel.length===2){clearCmp();} else {goLanding();} });
-  input.addEventListener('keydown',function(e){if(e.key==='Enter')go(input.value.split(/\s+/)[0]);});
+  input.addEventListener('input',function(){searchError('');});
   // Delegated so dynamically-loaded mover chips/rows are clickable too.
-  document.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('#showcase [data-t], .pv-example-list [data-t]');if(el)go(el.getAttribute('data-t'));});
+  document.addEventListener('click',function(event){
+    const target = event.target instanceof Element && event.target.closest('#showcase [data-t], .pv-example-list [data-t], .pv-example-list [data-compare]');
+    if (target) go(target.dataset.compare || target.dataset.t);
+  });
   window.addEventListener('popstate',start);
   start();
   loadMarketMovers();

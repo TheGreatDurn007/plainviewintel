@@ -123,221 +123,95 @@ export default function LoginPage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-          background: #080b0f;
-          color: #e8edf2;
-          font-family: 'Syne', sans-serif;
-          min-height: 100vh;
-        }
-        .grid-bg {
-          position: fixed;
-          inset: 0;
-          background-image:
-            repeating-linear-gradient(0deg, transparent, transparent 39px, #1e2a35 39px, #1e2a35 40px),
-            repeating-linear-gradient(90deg, transparent, transparent 39px, #1e2a35 39px, #1e2a35 40px);
-          opacity: .12;
-          pointer-events: none;
-        }
-        .glow {
-          position: fixed; top: -10%; left: 50%; transform: translateX(-50%);
-          width: 900px; height: 520px; pointer-events: none; z-index: 0;
-          background: radial-gradient(ellipse at center, rgba(0,230,118,.10), transparent 65%);
-        }
+        body { background: #f2f4ef; color: #172421; font-family: Inter, system-ui, sans-serif; }
         .wrap {
-          position: relative;
-          z-index: 1;
-          min-height: 100vh;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 24px;
+          display: grid; place-items: center; min-height: 100svh;
+          padding: clamp(20px, 5vw, 64px);
         }
         .layout {
-          display: flex;
-          align-items: center;
-          gap: 60px;
-          width: 100%;
-          max-width: 940px;
+          display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 430px);
+          align-items: center; width: min(100%, 1080px); gap: clamp(32px, 7vw, 96px);
         }
-        /* ── Hero (value proposition) ── */
-        .hero { flex: 1 1 0; min-width: 0; }
-        .hero-logo { display: flex; align-items: center; gap: 13px; margin-bottom: 30px; }
-        .hero-title {
-          font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800;
-          line-height: 1.04; letter-spacing: -.015em; color: #e8edf2; margin-bottom: 18px;
-        }
-        .hero-title .accent { color: #00e676; }
-        .hero-sub {
-          font-size: 14.5px; color: #7a8fa0; line-height: 1.6; max-width: 430px; margin-bottom: 26px;
-        }
-        .hero-features { list-style: none; display: flex; flex-direction: column; gap: 13px; }
-        .hero-features li {
-          font-family: 'Space Mono', monospace; font-size: 12px; color: #aeb9c4;
-          display: flex; gap: 11px; align-items: flex-start; line-height: 1.45;
-        }
-        .hf-ico { color: #00e676; flex-shrink: 0; font-size: 11px; line-height: 1.5; }
+        .hero { min-width: 0; max-width: 540px; }
+        .hero-logo { display: inline-flex; align-items: center; gap: 12px; margin-bottom: clamp(20px, 5vw, 44px); color: inherit; text-decoration: none; }
+        .lmark { width: 39px; height: 39px; border-radius: 12px; display: grid; place-items: center; background: #0d5945; color: #fff; font-weight: 800; }
+        .ltxt { font-size: 1rem; font-weight: 800; }
+        .lsub { font-size: .8125rem; color: #46534e; margin-top: 2px; }
+        .hero-title { font: 800 clamp(2.5rem, 5vw, 4.75rem)/1.02 Syne, Inter, sans-serif; letter-spacing: -.052em; }
+        .hero-sub { color: #46534e; font-size: 1rem; margin: 16px 0 12px; line-height: 1.6; }
         .card {
-          background: #0e1318;
-          border: 1px solid #1e2a35;
-          border-radius: 14px;
-          padding: 36px 32px;
-          width: 100%;
-          flex: 0 0 396px;
-          box-shadow: 0 24px 70px rgba(0,0,0,.45);
+          width: 100%; min-width: 0; padding: clamp(19px, 4vw, 38px);
+          background: #fff; border: 1px solid #d5ded5; border-radius: 20px;
+          box-shadow: 0 20px 42px #18302b10;
         }
-        .card-head { margin-bottom: 22px; }
-        .card-head h2 {
-          font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 800; color: #e8edf2; letter-spacing: -.01em;
-        }
-        .card-head p { font-family: 'Space Mono', monospace; font-size: 11px; color: #7a8fa0; margin-top: 4px; }
-        @media (max-width: 880px) {
-          .layout { flex-direction: column; gap: 30px; max-width: 440px; align-items: stretch; }
-          .hero { width: 100%; }
-          .hero-logo { justify-content: flex-start; }
-          .hero-title { font-size: 30px; }
-          .hero-features { display: none; }
-          .card { flex: 1 1 auto; }
-        }
-        /* logo mark (shared) */
-        .lmark {
-          width: 40px; height: 40px;
-          background: #00e676;
-          clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-          display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .lmark span { color: #000; font-size: 15px; font-weight: 700; font-family: 'Space Mono', monospace; }
-        .ltxt { font-size: 17px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #e8edf2; line-height: 1; }
-        .lsub { font-size: 9px; color: #7a8fa0; letter-spacing: .1em; text-transform: uppercase; font-family: 'Space Mono', monospace; margin-top: 3px; }
-        .mode-tabs {
-          display: flex;
-          background: #141b22;
-          border: 1px solid #1e2a35;
-          border-radius: 9px;
-          padding: 3px;
-          margin-bottom: 24px;
-          gap: 3px;
-        }
-        .mode-tab {
-          flex: 1; background: transparent; border: none; border-radius: 7px;
-          color: #3d5166; font-family: 'Space Mono', monospace; font-size: 10px;
-          font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-          padding: 8px 0; cursor: pointer; transition: background .15s, color .15s;
-        }
-        .mode-tab.active { background: #1e2a35; color: #e8edf2; }
-        .field { margin-bottom: 16px; }
-        .field label {
-          display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em;
-          text-transform: uppercase; color: #7a8fa0; margin-bottom: 6px;
-          font-family: 'Space Mono', monospace;
-        }
+        .card-head { margin-bottom: 20px; }
+        .card-head h2 { font: 800 1.65rem/1.15 Syne, Inter, sans-serif; letter-spacing: -.025em; }
+        .card-head p { color: #46534e; font-size: .9375rem; margin-top: 7px; line-height: 1.5; }
+        .mode-tabs { display: flex; gap: 5px; padding: 4px; margin-bottom: 20px; border-radius: 10px; background: #eef2ed; }
+        .mode-tab { flex: 1; padding: 8px; min-height: 44px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #46534e; font: 600 .875rem Inter, sans-serif; cursor: pointer; }
+        .mode-tab.active { background: white; color: #0d5945; border-color: #d5ded5; }
+        .field { margin-bottom: 15px; }
+        .field label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 650; }
+        .field input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #aebdb2; border-radius: 8px; background: #f8faf7; color: #172421; font: 1rem Inter, sans-serif; }
+        .field input::placeholder { color: #64736b; }
         .pw-wrap { position: relative; }
-        .pw-wrap input { padding-right: 38px; }
-        .pw-toggle {
-          position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-          background: none; border: none; cursor: pointer; color: #3d5166;
-          font-size: 14px; padding: 2px; line-height: 1;
-          transition: color .15s;
-        }
-        .pw-toggle:hover { color: #7a8fa0; }
-        .field input {
-          width: 100%; background: #141b22; border: 1px solid #1e2a35;
-          border-radius: 8px; color: #e8edf2; font-family: 'Space Mono', monospace;
-          font-size: 13px; padding: 10px 13px; outline: none; transition: border-color .15s;
-        }
-        .field input:focus { border-color: #00e676; }
-        .field input::placeholder { color: #3d5166; }
-        .strength-bar {
-          display: flex; gap: 3px; margin-top: 7px;
-        }
-        .strength-seg {
-          flex: 1; height: 3px; border-radius: 2px;
-          background: #1e2a35; transition: background .2s;
-        }
-        .strength-label {
-          font-family: 'Space Mono', monospace; font-size: 9px;
-          margin-top: 4px; letter-spacing: .05em;
-        }
-        .pw-rules {
-          font-family: 'Space Mono', monospace; font-size: 10px;
-          color: #3d5166; margin-top: 6px; line-height: 1.6;
-        }
-        .pw-rules span { display: inline-block; margin-right: 10px; }
-        .pw-rules span.ok { color: #00e676; }
-        .submit-btn {
-          width: 100%; background: #00e676; color: #000; border: none;
-          border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 13px;
-          font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-          padding: 12px; cursor: pointer; margin-top: 8px; transition: opacity .15s;
-        }
-        .submit-btn:hover { opacity: .88; }
-        .submit-btn:disabled { opacity: .4; cursor: not-allowed; }
-        .error-msg {
-          background: #ff3d5718; border: 1px solid #ff3d5740; border-radius: 7px;
-          color: #ff3d57; font-family: 'Space Mono', monospace; font-size: 11px;
-          padding: 9px 12px; margin-bottom: 16px; line-height: 1.5;
-        }
-        .success-msg {
-          background: #00e67618; border: 1px solid #00e67640; border-radius: 7px;
-          color: #00e676; font-family: 'Space Mono', monospace; font-size: 11px;
-          padding: 9px 12px; margin-bottom: 16px; line-height: 1.5;
-        }
-        .forgot-link {
-          background: none; border: none; color: #3d5166; font-family: 'Space Mono', monospace;
-          font-size: 10px; cursor: pointer; padding: 0; margin-top: 6px;
-          letter-spacing: .04em; transition: color .15s; display: block; text-align: right;
-        }
-        .forgot-link:hover { color: #7a8fa0; }
-        .back-link {
-          background: none; border: none; color: #3d5166; font-family: 'Space Mono', monospace;
-          font-size: 10px; cursor: pointer; padding: 0; margin-bottom: 20px;
-          letter-spacing: .04em; transition: color .15s; display: flex; align-items: center; gap: 5px;
-        }
-        .back-link:hover { color: #7a8fa0; }
-        .footer-note {
-          font-size: 9px; color: #3d5166; text-align: center;
-          font-family: 'Space Mono', monospace; margin-top: 20px; letter-spacing: .04em;
-        }
-        :where(a,button,input):focus-visible { outline: 2px solid #1fdf64; outline-offset: 3px; }
-        .field input { font-size: 1rem; min-height: 44px; }
-        .submit-btn, .mode-tab { min-height: 44px; }
-        .glow { width: min(900px, 100vw); }
-        @media (max-width: 680px) {
-          .layout { gap: 22px; }
-          .wrap { padding-inline: 14px; }
+        .pw-wrap input { padding-right: 80px; }
+        .pw-toggle { position: absolute; inset: 1px 1px 1px auto; min-width: 68px; border-radius: 7px; border: 0; background: transparent; color: #0d5945; font: 700 .875rem Inter, sans-serif; cursor: pointer; }
+        .pw-toggle:hover { background: #e5eee5; }
+        .submit-btn { width: 100%; min-height: 46px; border: 0; border-radius: 8px; padding: 10px 14px; color: white; background: #0d5945; font: 700 .9375rem Inter, sans-serif; cursor: pointer; }
+        .submit-btn:hover { background: #093f32; }
+        .submit-btn:disabled { opacity: .65; cursor: not-allowed; }
+        .error-msg,.success-msg { padding: 10px 12px; margin-bottom: 14px; border-radius: 8px; line-height: 1.5; overflow-wrap: anywhere; font-size: .875rem; }
+        .error-msg { color: #852331; background: #fff0f0; }
+        .success-msg { color: #13503f; background: #e8f5ec; }
+        .forgot-link,.back-link { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: transparent; cursor: pointer; color: #0d5945; font: 650 .875rem Inter, sans-serif; }
+        .forgot-link:hover,.back-link:hover,.hero-research:hover { text-decoration: underline; }
+        .hero-research { display: inline-flex; align-items: center; min-height: 44px; color: #0d5945; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+        .strength-bar { display: flex; gap: 3px; margin-top: 8px; }
+        .strength-seg { flex: 1; height: 4px; border-radius: 4px; }
+        .strength-label,.pw-rules { color: #46534e; font-size: .8125rem; margin-top: 5px; }
+        .pw-rules span { display: inline-block; margin-right: 8px; }
+        .pw-rules span.ok { color: #0d5945; }
+        .footer-note { color: #46534e; font-size: .8125rem; line-height: 1.45; margin-top: 18px; text-align: center; }
+        :where(a,button,input):focus-visible { outline: 2px solid #0d5945; outline-offset: 3px; }
+        @media (max-width: 760px) {
+          .wrap { place-items: start center; }
+          .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 460px; }
+          .hero-logo { margin-bottom: 15px; }
+          .hero-title { font-size: clamp(2rem, 9vw, 3.3rem); }
+          .hero-sub { margin: 9px 0 3px; }
         }
       `}</style>
 
-      <div className="grid-bg" />
-      <div className="glow" />
-
-      <div className="wrap">
+      <main className="wrap">
         <div className="layout">
           <div className="hero">
-            <div className="hero-logo">
+            <a className="hero-logo" href="/x-ray" aria-label="Plainview X-Ray">
               <div className="lmark"><span>P</span></div>
               <div>
                 <div className="ltxt">Plainview</div>
                 <div className="lsub">Command Center</div>
               </div>
-            </div>
+            </a>
             <h1 className="hero-title">Your investment research workspace</h1>
             <p className="hero-sub">Track holdings, research tickers, and review how new evidence affects your theses.</p>
+            <a className="hero-research" href="/x-ray">Explore X-Ray</a>
           </div>
 
           <div className="card">
             <div className="card-head">
-              <h2>{mode === "signup" ? "Create your account" : "Welcome back"}</h2>
-              <p>{mode === "signup" ? "Start your synced portfolio in seconds." : "Sign in to your command center."}</p>
+              <h2>{mode === "forgot" ? "Reset password" : mode === "signup" ? "Create your account" : "Welcome back"}</h2>
+              <p>{mode === "forgot" ? "Enter your email to receive a reset link." : mode === "signup" ? "Set up your Plainview workspace." : "Sign in to your command center."}</p>
             </div>
 
             {mode !== "forgot" && (
             <div className="mode-tabs">
-              <button type="button" className={`mode-tab${mode === "signin" ? " active" : ""}`} onClick={() => switchMode("signin")}>
+              <button type="button" className={`mode-tab${mode === "signin" ? " active" : ""}`} aria-pressed={mode === "signin"} onClick={() => switchMode("signin")}>
                 Sign In
               </button>
-              <button type="button" className={`mode-tab${mode === "signup" ? " active" : ""}`} onClick={() => switchMode("signup")}>
+              <button type="button" className={`mode-tab${mode === "signup" ? " active" : ""}`} aria-pressed={mode === "signup"} onClick={() => switchMode("signup")}>
                 Create Account
               </button>
             </div>
@@ -349,11 +223,7 @@ export default function LoginPage() {
 
             {mode === "forgot" ? (
               <>
-                <button type="button" className="back-link" onClick={() => switchMode("signin")}>← Back to sign in</button>
-                <div className="card-head" style={{ marginBottom: 20 }}>
-                  <h2>Reset password</h2>
-                  <p>Enter your email and we&apos;ll send a reset link.</p>
-                </div>
+                <button type="button" className="back-link" onClick={() => switchMode("signin")}>Back to sign in</button>
                 <div className="field">
                   <label htmlFor="login-email">Email</label>
                   <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
@@ -367,8 +237,8 @@ export default function LoginPage() {
               <>
                 {mode === "signup" && (
                   <div className="field">
-                    <label>What should we call you? <span style={{ color: "#3d5166", textTransform: "none", letterSpacing: 0 }}>(optional)</span></label>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)}
+                    <label htmlFor="login-name">Display name (optional)</label>
+                    <input id="login-name" type="text" value={name} onChange={(e) => setName(e.target.value)}
                       placeholder="Dar" autoComplete="given-name" maxLength={40} />
                   </div>
                 )}
@@ -391,7 +261,7 @@ export default function LoginPage() {
                       autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     />
                     <button type="button" className="pw-toggle" onClick={() => setShowPw(v => !v)} aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw}>
-                      {showPw ? "🙈" : "👁"}
+                      {showPw ? "Hide" : "Show"}
                     </button>
                   </div>
                   {mode === "signin" && (
@@ -403,10 +273,10 @@ export default function LoginPage() {
                     <>
                       <div className="strength-bar">
                         {[1, 2, 3, 4, 5].map(i => (
-                          <div key={i} className="strength-seg" style={{ background: i <= strength.score ? strength.color : "#1e2a35" }} />
+                          <div key={i} className="strength-seg" style={{ background: i <= strength.score ? strength.color : "#d5ded5" }} />
                         ))}
                       </div>
-                      <div className="strength-label" style={{ color: strength.color }}>{strength.label}</div>
+                      <div className="strength-label">{strength.label}</div>
                       <div className="pw-rules">
                         <span className={password.length >= 8 ? "ok" : ""}>✓ 8+ chars</span>
                         <span className={/[A-Z]/.test(password) ? "ok" : ""}>✓ Uppercase</span>
@@ -450,7 +320,7 @@ export default function LoginPage() {
           </p>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }
