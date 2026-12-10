@@ -335,6 +335,44 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     .search .btn-go{flex:1;width:auto}
     .search .btn-clear{flex:0 0 auto}
   }
+
+  :root{--pv-base:#f2f4ef;--pv-ink:#172421;--pv-muted:#46534e;--pv-accent:#0d5945;--pv-line:#d5ded5}
+  html:not(.embed) body{background:var(--pv-base)}
+  html:not(.embed) .bg-grid,html:not(.embed) .bg-glow{display:none}
+  html:not(.embed) .wrap{max-width:1300px;padding:0 clamp(18px,4vw,52px) 48px}
+  html:not(.embed) .topbar{padding:20px 0;border-bottom:1px solid var(--pv-line);margin:0 0 clamp(24px,4vw,52px);color:var(--pv-ink)}
+  html:not(.embed) .brand{color:var(--pv-ink);text-decoration:none}
+  html:not(.embed) .brand-sub{color:var(--pv-muted)}
+  html:not(.embed) .signin{background:var(--pv-accent);color:white;border:none;border-radius:8px;padding:0 16px}
+  .pv-search-area{margin:0 0 18px}
+  html:not(.embed) .pv-search-area{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(16rem,1fr);column-gap:clamp(18px,4vw,56px);row-gap:20px;align-items:start;border-radius:22px;background:#fff;padding:clamp(24px,5vw,64px);border:1px solid var(--pv-line)}
+  html:not(.embed) .pv-search-area .hero{text-align:left;margin:0}
+  html:not(.embed) .pv-search-area .hero h1{font:800 clamp(2.6rem,6vw,5.2rem)/.99 var(--sans);letter-spacing:-.055em;color:var(--pv-ink);max-width:11ch}
+  html:not(.embed) .pv-search-area .hero p{margin:15px 0 0;color:var(--pv-muted);font-size:1.0625rem}
+  html:not(.embed) .pv-search-area .search{grid-column:1/-1;width:100%;max-width:none;margin:0;gap:10px}
+  html:not(.embed) .pv-search-area .search-box{border:1px solid var(--pv-line);box-shadow:none;background:#f6f8f4;border-radius:10px;color:var(--pv-ink)}
+  html:not(.embed) .pv-search-area :is(.search-box svg,.search-box input){color:var(--pv-ink)}
+  html:not(.embed) .pv-search-area .search-box input::placeholder{color:var(--pv-muted)}
+  html:not(.embed) .pv-search-area .btn-go{background:var(--pv-accent);color:#fff;border-radius:10px}
+  html:not(.embed) .pv-search-area.has-scan{padding:14px;display:block;margin-bottom:18px}
+  .pv-examples{align-self:end;border-inline-start:1px solid var(--pv-line);padding-inline-start:22px}
+  .pv-examples p{margin:0 0 12px;color:var(--pv-muted);font:600 .875rem var(--ui)}
+  .pv-example-list{display:flex;gap:8px;flex-wrap:wrap}
+  .pv-example-list button{min-height:44px;padding:8px 12px;background:#eef5ee;border:1px solid var(--pv-line);border-radius:8px;color:var(--pv-accent);font:700 .875rem var(--mono);cursor:pointer}
+  .pv-example-list button:hover{background:#dceade}
+  html.embed .pv-examples,.pv-search-area.has-scan .pv-examples{display:none}
+  html:not(.embed) #showcase{background:#101b1a;padding:clamp(16px,3vw,32px);border-radius:18px}
+  .pv-market-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .pv-market-heading h2{margin:0;font:700 1.4rem var(--sans);color:var(--text)}
+  #pv-market-state{color:var(--text2);font:400 .875rem/1.5 var(--ui);margin:0}
+  #pv-market-retry{min-height:44px;background:transparent;color:var(--green);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer}
+  #pv-market-retry[hidden],[data-market-group][hidden],[hidden]{display:none!important}
+  #pv-market-retry:focus-visible,.pv-example-list button:focus-visible{outline:2px solid #237e60;outline-offset:3px}
+  html:not(.embed) .xr-card{background:#141f23;border-color:#293b3c}
+  @media(max-width:720px){
+    html:not(.embed) .pv-search-area{grid-template-columns:minmax(0,1fr);gap:16px}
+    .pv-examples{grid-row:3;border-inline-start:0;padding-inline-start:0}
+  }
 </style>
 </head>
 <body>
@@ -342,19 +380,23 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
 <div class="wrap">
 
   <div class="topbar">
-    <div class="brand" onclick="goLanding()">
+    <a class="brand" href="/x-ray" aria-label="Plainview X-Ray home">
       <div class="logo">P</div>
       <div><div class="brand-name">PLAINVIEW</div><div class="brand-sub">COMMAND CENTER</div></div>
-    </div>
+    </a>
     <a class="signin" href="/login">Sign in</a>
   </div>
-  <nav class="tabs pv-public-nav" aria-label="Research"><a class="tab active" href="/x-ray" aria-current="page">X-Ray</a></nav>
-
+  <section class="pv-search-area" aria-label="X-Ray research">
   <div id="hero" class="hero">
-    <h1>Research a ticker</h1>
-    <p>Look up a stock, ETF, or crypto asset to see available price data, fundamentals, and filings.</p>
+    <h1>Know what you own.</h1>
+    <p>Start with a ticker. Read its fundamentals, compare it with another asset, and review the evidence behind a thesis.</p>
   </div>
 
+  <aside class="pv-examples" aria-label="Example searches">
+    <p>Try a ticker</p><div class="pv-example-list">
+      <button type="button" data-t="NVDA">NVDA</button><button type="button" data-t="VTI">VTI</button><button type="button" data-t="BTC-USD">BTC-USD</button>
+    </div>
+  </aside>
   <div class="search" role="search" aria-label="Ticker research">
     <div class="search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
@@ -364,37 +406,18 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     <button class="btn-clear hidden" id="clearAll">Clear all</button>
   </div>
 
+  </section>
   <div id="results"></div>
 
   <div id="showcase">
     <div id="footdiv" class="footdiv hidden"></div>
-    <div class="trending">
-      <span class="lbl">Trending:</span>
-      <span id="tr-chips"><span class="chip" data-t="NVDA">NVDA</span><span class="chip" data-t="PLTR">PLTR</span><span class="chip" data-t="BTC-USD">BTC</span><span class="chip" data-t="HIMS">HIMS</span></span>
-    </div>
-    <div class="sec-h"><span class="t">📊 Unusual activity</span><span class="m">today's movers</span><span class="badge-sample" id="picks-badge">SAMPLE · live scan coming soon</span></div>
-    <div class="picks" id="picks-list">
-      <div class="pick" data-t="RKLB"><div class="pick-top"><span class="pick-tkr">RKLB</span><span class="pick-mv up">▲ 6.1%</span></div><div class="pick-why">Neutron test-fire cleared overnight — launch cadence story intact.</div></div>
-      <div class="pick" data-t="HIMS"><div class="pick-top"><span class="pick-tkr">HIMS</span><span class="pick-mv up">▲ 4.5%</span></div><div class="pick-why">Subscriber beat leaked pre-market — telehealth re-rate building.</div></div>
-      <div class="pick" data-t="NVDA"><div class="pick-top"><span class="pick-tkr">NVDA</span><span class="pick-mv up">▲ 3.8%</span></div><div class="pick-why">Asia AI-capex headlines overnight — momentum into the open.</div></div>
-    </div>
+    <header class="pv-market-heading"><h2>Market activity</h2><p id="pv-market-state" role="status">Loading market data…</p></header>
+    <button type="button" id="pv-market-retry" hidden>Retry market data</button>
+    <div class="trending" data-market-group hidden><span class="lbl">Trending</span><span id="tr-chips"></span></div>
+    <section data-market-group hidden><div class="sec-h"><span class="t">Unusual activity</span></div><div class="picks" id="picks-list"></div></section>
     <div class="cols">
-      <div>
-        <div class="col-h">👁 Watching <span class="c" id="watch-count">· popular</span></div>
-        <div id="watch-list">
-        <div class="wrow" data-t="RDW"><span><b class="tk">RDW</b> <span class="rs">at buy-zone</span></span><span class="vl flat">$14.20</span></div>
-        <div class="wrow" data-t="ASTS"><span><b class="tk">ASTS</b> <span class="rs">spectrum catalyst</span></span><span class="vl up">▲ 5.2%</span></div>
-        <div class="wrow" data-t="MP"><span><b class="tk">MP</b> <span class="rs">rare-earth tailwind</span></span><span class="vl flat">$31.40</span></div>
-        <div class="wrow" data-t="SOFI"><span><b class="tk">SOFI</b> <span class="rs">credit turning</span></span><span class="vl flat">$9.80</span></div>
-        <div class="wrow" data-t="IONQ"><span><b class="tk">IONQ</b> <span class="rs">quantum momentum</span></span><span class="vl down">▼ 1.4%</span></div>
-        </div>
-      </div>
-      <div>
-        <div class="col-h">🔍 Candidates <span class="c" id="cands-count">· early</span></div>
-        <div class="cands" id="cands-list">
-          <span class="chip" data-t="OKLO">OKLO</span><span class="chip" data-t="ACHR">ACHR</span><span class="chip" data-t="TEM">TEM</span><span class="chip" data-t="RXRX">RXRX</span><span class="chip" data-t="SMR">SMR</span><span class="chip" data-t="JOBY">JOBY</span><span class="chip" data-t="CLSK">CLSK</span><span class="chip" data-t="TMC">TMC</span><span class="chip" data-t="SERV">SERV</span><span class="chip" data-t="BTDR">BTDR</span>
-        </div>
-      </div>
+      <section data-market-group hidden><div class="col-h">Popular tickers</div><div id="watch-list"></div></section>
+      <section data-market-group hidden><div class="col-h">Scan candidates</div><div class="cands" id="cands-list"></div></section>
     </div>
     <div class="foot" id="xr-foot">Got holdings? <a href="/login">Sign in</a> to track your portfolio, theses, and catalysts.</div>
   </div>
@@ -1207,6 +1230,7 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
 
   function renderAll(){
     hero.classList.toggle('hidden', scanned.length>0);
+    hero.closest('.pv-search-area').classList.toggle('has-scan', scanned.length>0);
     footdiv.classList.toggle('hidden', scanned.length===0);
     var h2h=compareSel.length===2;
     var cb=document.getElementById('clearAll'); if(cb){cb.classList.toggle('hidden', scanned.length===0); cb.textContent=h2h?'Clear head-to-head':'Clear all';}
@@ -1687,34 +1711,55 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
 
   // Live public market lists (free, globally cached) — top picks / trending / watching / candidates.
   async function loadMarketMovers(){
-    try{
-      var r=await fetch('/api/market-movers',{cache:'no-store'}); if(!r.ok)return; var d=await r.json();
-      var chg=function(c){if(c==null)return '';var up=c>=0;return '<span class="pick-mv '+(up?'up':'down')+'">'+(up?'▲ ':'▼ ')+Math.abs(c).toFixed(1)+'%</span>';};
-      if(d.trending&&d.trending.length){var t=document.getElementById('tr-chips');if(t)t.innerHTML=d.trending.map(function(s){return '<span class="chip" data-t="'+esc(s)+'">'+esc(s)+'</span>';}).join('');}
-      if(d.topPicks&&d.topPicks.length){var p=document.getElementById('picks-list');if(p)p.innerHTML=d.topPicks.map(function(x){return '<div class="pick" data-t="'+esc(x.symbol)+'"><div class="pick-top"><span class="pick-tkr">'+esc(x.symbol)+'</span>'+chg(x.changePct)+'</div><div class="pick-why">'+esc(x.name)+(x.price!=null?' · $'+Number(x.price).toFixed(2):'')+'</div></div>';}).join('');var b=document.getElementById('picks-badge');if(b){b.textContent='● live';b.classList.add('badge-live');}}
-      if(d.watching&&d.watching.length){var w=document.getElementById('watch-list');if(w)w.innerHTML=d.watching.map(function(x){var up=x.changePct!=null&&x.changePct>=0,cls=x.changePct==null?'flat':(up?'up':'down');var v=x.changePct!=null?((up?'▲ ':'▼ ')+Math.abs(x.changePct).toFixed(1)+'%'):'$'+Number(x.price||0).toFixed(2);return '<div class="wrow" data-t="'+esc(x.symbol)+'"><span><b class="tk">'+esc(x.symbol)+'</b> <span class="rs">'+esc(x.name)+'</span></span><span class="vl '+cls+'">'+v+'</span></div>';}).join('');var wc=document.getElementById('watch-count');if(wc)wc.textContent='· '+d.watching.length;}
-      if(d.candidates&&d.candidates.length){
-        var c=document.getElementById('cands-list');
-        if(c){
-          var ws=d.candidates.map(function(x){return (x&&x.weight>0)?x.weight:1;}); var maxW=Math.max.apply(null,ws)||1;
-          c.className='cands heatmap';
-          c.innerHTML=d.candidates.map(function(x){
-            var ch=Number((x&&x.changePct)||0), up=ch>=0;
-            var al=Math.min(.55,.14+Math.abs(ch)/26).toFixed(2);
-            var bg=up?('rgba(31,223,100,'+al+')'):('rgba(255,92,92,'+al+')'), bd=up?'rgba(31,223,100,.4)':'rgba(255,92,92,.4)';
-            var w=(x&&x.weight>0)?x.weight:1, grow=Math.max(1,Math.round(Math.sqrt(w/maxW)*5));
-            return '<div class="hm-tile" data-t="'+esc(x.symbol)+'" title="'+esc(x.name||x.symbol)+'" style="flex-grow:'+grow+';background:'+bg+';border-color:'+bd+'"><span class="hm-tk">'+esc(x.symbol)+'</span><span class="hm-ch" style="color:'+(up?'var(--green)':'var(--red)')+'">'+(up?'+':'')+ch.toFixed(1)+'%</span></div>';
-          }).join('');
-        }
-        var cc=document.getElementById('cands-count'); if(cc)cc.textContent='· live · varied';
+    const status = document.getElementById('pv-market-state');
+    const retry = document.getElementById('pv-market-retry');
+    const groups = [
+      ['tr-chips','trending', symbol => ({symbol})],
+      ['picks-list','topPicks'],
+      ['watch-list','watching'],
+      ['cands-list','candidates']
+    ];
+    status.textContent = 'Loading market data…';
+    retry.hidden = true;
+    try {
+      const response = await fetch('/api/market-movers',{cache:'no-store'});
+      if (!response.ok) throw new Error('Market feed unavailable');
+      const data = await response.json();
+      let found = false;
+      for (const [id,key,normalize] of groups) {
+        const host = document.getElementById(id);
+        const rows = (Array.isArray(data[key]) ? data[key] : []).map(normalize || (row => row));
+        const visible = rows.filter(row => row && typeof row.symbol === 'string' && /^[A-Z0-9^=.\-]{1,24}$/i.test(row.symbol));
+        const buttons = visible.map(row => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'chip';
+          button.dataset.t = row.symbol;
+          const change = typeof row.changePct === 'number' && Number.isFinite(row.changePct)
+            ? ' · ' + (row.changePct > 0 ? '+' : '') + row.changePct.toFixed(1) + '%' : '';
+          button.textContent = row.symbol + change;
+          if (row.name) button.title = String(row.name);
+          return button;
+        });
+        host.replaceChildren(...buttons);
+        host.closest('[data-market-group]').hidden = buttons.length === 0;
+        found = found || buttons.length > 0;
       }
-    }catch(e){}
+      const asOf = typeof data.asOf === 'number' && Number.isFinite(data.asOf) ? new Date(data.asOf) : null;
+      status.textContent = !found ? 'No market activity was returned.'
+        : asOf && Number.isFinite(asOf.getTime()) ? 'Snapshot from ' + asOf.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}) : 'Market snapshot';
+      retry.hidden = found;
+    } catch {
+      status.textContent = 'Market activity is temporarily unavailable. Ticker research is still available.';
+      retry.hidden = false;
+    }
   }
+  document.getElementById('pv-market-retry').addEventListener('click',loadMarketMovers);
   document.getElementById('go').addEventListener('click',function(){go(input.value);});
   document.getElementById('clearAll').addEventListener('click',function(){ if(compareSel.length===2){clearCmp();} else {goLanding();} });
   input.addEventListener('keydown',function(e){if(e.key==='Enter')go(input.value.split(/\s+/)[0]);});
   // Delegated so dynamically-loaded mover chips/rows are clickable too.
-  document.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('#showcase [data-t]');if(el)go(el.getAttribute('data-t'));});
+  document.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('#showcase [data-t], .pv-example-list [data-t]');if(el)go(el.getAttribute('data-t'));});
   window.addEventListener('popstate',start);
   start();
   loadMarketMovers();

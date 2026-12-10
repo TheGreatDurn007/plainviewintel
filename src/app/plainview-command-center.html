@@ -1105,6 +1105,26 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   #tab-decide .oc-amt-btn{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){#main-tabs .tab,.pv-skel,.dash-prog-fill{animation:none;transition:none}}
+
+/* Research workspace */
+.pv-sidebar-heading{display:none}
+@media(min-width:1050px){
+  .app{display:grid;grid-template-columns:206px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(22px,3vw,46px);align-items:start;max-width:1530px}
+  .app>.hdr{grid-column:1/-1;margin-bottom:18px;border-bottom:1px solid var(--border);padding:16px 0 18px}
+  .app>.tabs-wrap{grid-column:1;grid-row:2;position:sticky;top:18px;padding:14px;background:var(--surface);border:1px solid var(--border);box-shadow:none;border-radius:16px}
+  .app>.pv-content{grid-column:2;grid-row:2;min-width:0}
+  #main-tabs,.pv-nav-extra{display:grid;grid-template-columns:minmax(0,1fr);width:100%;align-items:stretch;gap:4px}
+  .pv-nav-extra{border-left:0;border-top:1px solid var(--border);margin-top:8px;padding:10px 0 0}
+  .pv-sidebar-heading{display:block;color:var(--text2);margin:3px 8px 9px;font:600 .75rem/1.2 var(--ui)}
+  #main-tabs .tab{width:100%;text-align:left;padding-inline:12px}
+  #main-tabs .tab.active{box-shadow:inset 3px 0 var(--green)}
+}
+.pv-content .pv-heading h1{font-size:clamp(2rem,4vw,3rem)}
+.pv-content .pv-heading{padding-bottom:16px;border-bottom:1px solid var(--border)}
+.pv-content .pv-heading p{font-size:.9375rem}
+#tab-dashboard .dd-two{gap:14px;margin:0 0 18px}
+#tab-dashboard .dd-two .dd-card{border-radius:15px}
+#tab-dashboard .dd-panel-h{font-size:.875rem;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -1139,16 +1159,18 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- TABS -->
 <nav class="tabs-wrap" aria-label="Workspace">
+  <p class="pv-sidebar-heading" aria-hidden="true">Workspace</p>
   <div class="tabs" id="main-tabs">
+    <button type="button" aria-controls="tab-dashboard" class="tab" onclick="showTab('dashboard',this)">Dashboard</button>
     <button type="button" aria-controls="tab-portfolio" aria-current="page" class="tab active" onclick="showTab('portfolio',this)">Portfolio</button>
     <button type="button" aria-controls="tab-watchlist" class="tab" onclick="showTab('watchlist',this)">Watchlist</button>
     <button type="button" aria-controls="tab-xray" class="tab" onclick="showTab('xray',this)">X-Ray</button>
     <button type="button" aria-controls="tab-decide" class="tab" onclick="showTab('decide',this)">Decide</button>
-    <button type="button" aria-controls="tab-dashboard" class="tab" onclick="showTab('dashboard',this)">Dashboard</button>
     <button id="pv-more" type="button" aria-expanded="false" aria-controls="pv-nav-extra">More</button>
     <div id="pv-nav-extra" class="pv-nav-extra">
       <button type="button" aria-controls="tab-intel" class="tab" onclick="showTab('intel',this)">Intel</button>
       <button type="button" aria-controls="tab-news" class="tab" onclick="showTab('news',this)">News</button>
+      <button type="button" aria-controls="tab-sentiment" class="tab" onclick="showTab('sentiment',this)">Sentiment</button>
       <button type="button" aria-controls="tab-exits" class="tab" onclick="showTab('exits',this)">Journal</button>
       <button type="button" aria-controls="tab-settings" class="tab" onclick="showTab('settings',this)">Settings</button>
       <button type="button" aria-controls="tab-pricing" class="tab" onclick="showTab('pricing',this)">Pricing</button>
@@ -1969,7 +1991,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== DASHBOARD (merged with Review) ===== -->
 <div class="section" id="tab-dashboard">
-  <header class="pv-heading"><div><h1>Dashboard</h1></div></header>
+  <header class="pv-heading"><div><h1>Dashboard</h1><p>Review thesis changes, upcoming catalysts, and portfolio exposure.</p></div><div class="pv-actions"><button type="button" onclick="goTab('decide')">Open Decide</button><button type="button" class="pv-primary" onclick="goTab('xray')">Research a ticker</button></div></header>
 
   <!-- PROFILE PROMPT CARD (populated by renderDashboardProfile) -->
   <div id="profile-prompt-card"></div>
