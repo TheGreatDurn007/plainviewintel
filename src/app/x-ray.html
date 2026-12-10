@@ -322,6 +322,19 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     .xr-cta{padding:14px;gap:10px;}.xr-cta button{width:100%;justify-content:center;}}
   @media (max-width:420px){.search{flex-direction:column;}.btn-go{width:100%;justify-content:center;}}
   @media (max-width:360px){.xr-grid{gap:6px;}.xr-tile{padding:9px;}.xr-tv{font-size:12.5px;}}
+
+  :where(a,button,summary):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+  .search-box:focus-within{outline:2px solid var(--green);outline-offset:3px}
+  .pv-public-nav{margin-bottom:clamp(16px,4vw,36px)}
+  .pv-public-nav .tab,.signin{min-height:44px;display:inline-flex;align-items:center}
+  .hero p{max-width:52ch;margin-inline:auto;font:400 1rem/1.55 var(--ui)}
+  .btn-go,.btn-clear{min-height:44px}
+  @media(max-width:480px){
+    .search{flex-wrap:wrap;flex-direction:row}
+    .search-box{flex-basis:100%;height:54px}
+    .search .btn-go{flex:1;width:auto}
+    .search .btn-clear{flex:0 0 auto}
+  }
 </style>
 </head>
 <body>
@@ -335,32 +348,19 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     </div>
     <a class="signin" href="/login">Sign in</a>
   </div>
-  <nav class="tabs">
-    <a class="tab locked" href="/login">PORTFOLIO</a>
-    <a class="tab locked" href="/login">WATCHLIST</a>
-    <a class="tab active" href="/x-ray">X-RAY</a>
-    <a class="tab locked" href="/login">INTEL</a>
-    <a class="tab locked" href="/login">DECIDE</a>
-    <a class="tab locked" href="/login">NEWS</a>
-    <a class="tab locked" href="/login">DASHBOARD</a>
-    <a class="tab locked" href="/login">SENTIMENT</a>
-    <a class="tab locked" href="/login">JOURNAL</a>
-    <a class="tab locked" href="/login">SETTINGS</a>
-  </nav>
+  <nav class="tabs pv-public-nav" aria-label="Research"><a class="tab active" href="/x-ray" aria-current="page">X-Ray</a></nav>
 
   <div id="hero" class="hero">
-    <h1>Know any stock in seconds.</h1>
-    <p>Type a ticker — we pressure-test it against live facts, filings, and sentiment.</p>
+    <h1>Research a ticker</h1>
+    <p>Look up a stock, ETF, or crypto asset to see available price data, fundamentals, and filings.</p>
   </div>
 
-  <div class="search">
+  <div class="search" role="search" aria-label="Ticker research">
     <div class="search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
       <input id="q" placeholder="NVDA, TSLA, BTC-USD…" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Enter a ticker" inputmode="text" enterkeyhint="search">
     </div>
-    <button class="btn-go" id="go">Analyze
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-    </button>
+    <button class="btn-go" id="go">Analyze ticker</button>
     <button class="btn-clear hidden" id="clearAll">Clear all</button>
   </div>
 

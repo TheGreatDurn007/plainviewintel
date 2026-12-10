@@ -299,6 +299,14 @@ export default function LoginPage() {
           font-size: 9px; color: #3d5166; text-align: center;
           font-family: 'Space Mono', monospace; margin-top: 20px; letter-spacing: .04em;
         }
+        :where(a,button,input):focus-visible { outline: 2px solid #1fdf64; outline-offset: 3px; }
+        .field input { font-size: 1rem; min-height: 44px; }
+        .submit-btn, .mode-tab { min-height: 44px; }
+        .glow { width: min(900px, 100vw); }
+        @media (max-width: 680px) {
+          .layout { gap: 22px; }
+          .wrap { padding-inline: 14px; }
+        }
       `}</style>
 
       <div className="grid-bg" />
@@ -314,18 +322,8 @@ export default function LoginPage() {
                 <div className="lsub">Command Center</div>
               </div>
             </div>
-            <h1 className="hero-title">Invest with <span className="accent">discipline</span>,<br />not FOMO.</h1>
-            <p className="hero-sub">
-              Your private command center for tracking positions, x-raying financials,
-              and timing entries — with AI intel built to be skeptical, not to hype.
-              Synced to your account, on every device.
-            </p>
-            <ul className="hero-features">
-              <li><span className="hf-ico">◆</span> X-Ray any stock, ETF, or crypto — SEC + market data scored 0–10</li>
-              <li><span className="hf-ico">◆</span> AI intel briefs: what changed, the real risk, the next catalyst</li>
-              <li><span className="hf-ico">◆</span> Buy Zone entry timing + short-squeeze metrics, no guesswork</li>
-              <li><span className="hf-ico">◆</span> Your data, locked to your account and synced everywhere</li>
-            </ul>
+            <h1 className="hero-title">Your investment research workspace</h1>
+            <p className="hero-sub">Track holdings, research tickers, and review how new evidence affects your theses.</p>
           </div>
 
           <div className="card">
@@ -346,8 +344,8 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit}>
-            {error && <div className="error-msg">{error}</div>}
-            {success && <div className="success-msg">{success}</div>}
+            {error && <div className="error-msg" role="alert">{error}</div>}
+            {success && <div className="success-msg" role="status">{success}</div>}
 
             {mode === "forgot" ? (
               <>
@@ -357,8 +355,8 @@ export default function LoginPage() {
                   <p>Enter your email and we&apos;ll send a reset link.</p>
                 </div>
                 <div className="field">
-                  <label>Email</label>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                  <label htmlFor="login-email">Email</label>
+                  <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com" required autoFocus autoComplete="email" />
                 </div>
                 <button type="submit" className="submit-btn" disabled={loading}>
@@ -375,15 +373,16 @@ export default function LoginPage() {
                   </div>
                 )}
                 <div className="field">
-                  <label>Email</label>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                  <label htmlFor="login-email">Email</label>
+                  <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com" required autoFocus autoComplete="email" />
                 </div>
 
                 <div className="field">
-                  <label>Password</label>
+                  <label htmlFor="login-password">Password</label>
                   <div className="pw-wrap">
                     <input
+                      id="login-password"
                       type={showPw ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -391,7 +390,7 @@ export default function LoginPage() {
                       required
                       autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     />
-                    <button type="button" className="pw-toggle" onClick={() => setShowPw(v => !v)} tabIndex={-1} aria-label="Toggle password visibility">
+                    <button type="button" className="pw-toggle" onClick={() => setShowPw(v => !v)} aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw}>
                       {showPw ? "🙈" : "👁"}
                     </button>
                   </div>
@@ -420,10 +419,11 @@ export default function LoginPage() {
 
                 {mode === "signup" && (
                   <div className="field">
-                    <label>Confirm Password</label>
+                    <label htmlFor="login-confirm-password">Confirm password</label>
                     <div className="pw-wrap">
                       <input
-                        type={showPw ? "text" : "password"}
+                        id="login-confirm-password"
+                      type={showPw ? "text" : "password"}
                         value={confirm}
                         onChange={(e) => setConfirm(e.target.value)}
                         placeholder="••••••••"

@@ -1053,9 +1053,60 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .pv-empty-desc{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:16px;}
 .pv-empty-btn{display:inline-flex;align-items:center;gap:6px;background:var(--green);color:#000;border:none;border-radius:8px;padding:10px 20px;font-family:var(--sans);font-weight:700;font-size:13px;cursor:pointer;letter-spacing:.03em;}
 .pv-empty-btn:hover{opacity:.85;}
+
+/* Workspace */
+.pv-skip{position:fixed;z-index:1000;inset:8px auto auto 8px;padding:12px 16px;border-radius:8px;background:var(--surface2);color:var(--text);transform:translateY(-150%)}
+.pv-skip:focus{transform:none}
+:where(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.app{max-width:1320px;padding-inline:clamp(14px,3vw,34px)}
+.app>.tabs-wrap{padding:6px;background:var(--surface);margin-bottom:clamp(20px,3vw,32px)}
+.app>.tabs-wrap::after{display:none}
+#main-tabs,.pv-nav-extra{display:flex;align-items:center;flex-wrap:wrap;gap:4px;overflow:visible}
+.pv-nav-extra{border-left:1px solid var(--border);padding-left:5px}
+#main-tabs .tab,#pv-more{min-height:44px;min-width:0;padding:7px 12px;font:600 .875rem/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--text2)}
+#main-tabs .tab.active,#pv-more.pv-current{color:var(--green);background:var(--tab-active-bg);box-shadow:inset 0 -2px var(--green)}
+#pv-more{display:none;border:0;background:transparent;cursor:pointer;border-radius:9px}
+.pv-heading{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:0 0 clamp(16px,3vw,26px)}
+.pv-heading h1{margin:0;color:var(--text);font:800 clamp(1.8rem,4vw,2.75rem)/1.08 var(--sans);letter-spacing:-.035em}
+.pv-heading p{max-width:56ch;margin:7px 0 0;color:var(--text2);font:400 1rem/1.5 var(--ui)}
+.pv-actions,.pv-jumps{display:flex;flex-wrap:wrap;gap:8px}
+.pv-actions button,.pv-jumps button{min-height:44px;padding:8px 13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer;font:650 .875rem/1.2 var(--ui)}
+.pv-actions button:hover,.pv-jumps button:hover{border-color:var(--green)}
+.pv-actions .pv-primary{background:var(--green);border-color:var(--green);color:#090e0b}
+.pv-jumps{margin-bottom:16px}
+#tab-decide .pv-heading,#tab-decide .pv-jumps{max-width:860px;margin-inline:auto}
+#tab-exits .pv-heading,#tab-exits .pv-jumps{max-width:780px;margin-inline:auto}
+#tab-portfolio .sc{color:var(--text);font-family:var(--ui)}
+#tab-portfolio .sc span{display:block}
+#tab-portfolio .sh-actions,#tab-watchlist .sh-actions{flex-wrap:wrap}
+.pv-content :where(.pf-vbtn,.sh-btn){min-height:36px}
+#tab-decide .dinput{font-size:1rem}
+#tab-decide .dfield label{overflow-wrap:anywhere}
+#tab-decide .dgrid>*,#tab-settings .settings-grid>*{min-width:0}
+#tab-decide .decide-tools-row .decide-sizing{box-sizing:border-box;width:100%}
+.pv-skip:focus,.pv-content [tabindex="-1"]:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(min-width:960px){
+  #tab-decide .decide-tools-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start;gap:14px;max-width:1100px}
+  #tab-decide .decide-tools-row #decide-sizing-section,#tab-decide .decide-tools-row #opportunity-cost-section{margin:0;max-width:none}
+}
+@media(max-width:720px){
+  .app>.tabs-wrap{padding:5px}
+  #main-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #main-tabs .tab,#pv-more{padding:8px 4px;white-space:normal;overflow-wrap:anywhere}
+  #pv-more{display:block}
+  #pv-nav-extra{display:none;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 0 0;border:0;border-top:1px solid var(--border)}
+  #pv-nav-extra.is-open{display:grid}
+  .pv-heading{align-items:flex-start;gap:10px}
+  .pv-actions button,.pv-jumps button,.pv-content :where(.pf-vbtn,.sh-btn),.app .hs-btns :where(button){min-height:44px}
+  .pv-content :where(.minput,.mselect,.mtextarea,.setting-card input){font-size:1rem}
+  .pv-content .tool-row{flex-wrap:wrap}
+  #tab-decide .oc-amt-btn{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#main-tabs .tab,.pv-skel,.dash-prog-fill{animation:none;transition:none}}
 </style>
 </head>
 <body>
+<a class="pv-skip" href="#pv-content">Skip to workspace content</a>
 <div class="bg-grid"></div><div class="bg-glow"></div>
 <div id="undo-toast" class="undo-toast"></div>
 <div class="app">
@@ -1069,7 +1120,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <!-- Mobile-only compact action bar (hidden on desktop via CSS) -->
   <div class="hdr-mobile-bar">
     <button class="refresh-btn priv-toggle" onclick="togglePrivacy()" title="Hide dollar amounts for screenshots" style="padding:5px 10px">Hide $</button>
-    <button class="refresh-btn" onclick="fetchPrices()" id="refresh-btn" style="padding:5px 10px">↻ Prices</button>
+    <button class="refresh-btn" onclick="fetchPrices()" style="padding:5px 10px">↻ Prices</button>
     <button class="refresh-btn" onclick="signOut()" style="color:var(--text3);padding:5px 10px">Sign Out</button>
   </div>
   <div class="hstats">
@@ -1085,24 +1136,29 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- TABS -->
-<div class="tabs-wrap">
-<div class="tabs" id="main-tabs">
-  <button class="tab active" onclick="showTab('portfolio',this)">Portfolio</button>
-  <button class="tab" onclick="showTab('watchlist',this)">Watchlist</button>
-  <button class="tab" onclick="showTab('xray',this)">X-Ray</button>
-  <button class="tab" onclick="showTab('intel',this)">Intel</button>
-  <button class="tab" onclick="showTab('decide',this)">Decide</button>
-  <button class="tab" onclick="showTab('news',this)">News</button>
-  <button class="tab" onclick="showTab('dashboard',this)">Dashboard</button>
-  <button class="tab" onclick="showTab('exits',this)">Journal</button>
-  <button class="tab" onclick="showTab('settings',this)">Settings</button>
-  <button class="tab" onclick="showTab('pricing',this)">Pricing</button>
-  <button class="tab" id="tab-btn-admin" style="display:none;border-color:var(--green);color:var(--green)" onclick="showTab('admin',this)">⚙ Admin</button>
-</div>
-</div>
+<nav class="tabs-wrap" aria-label="Workspace">
+  <div class="tabs" id="main-tabs">
+    <button type="button" aria-controls="tab-portfolio" aria-current="page" class="tab active" onclick="showTab('portfolio',this)">Portfolio</button>
+    <button type="button" aria-controls="tab-watchlist" class="tab" onclick="showTab('watchlist',this)">Watchlist</button>
+    <button type="button" aria-controls="tab-xray" class="tab" onclick="showTab('xray',this)">X-Ray</button>
+    <button type="button" aria-controls="tab-decide" class="tab" onclick="showTab('decide',this)">Decide</button>
+    <button type="button" aria-controls="tab-dashboard" class="tab" onclick="showTab('dashboard',this)">Dashboard</button>
+    <button id="pv-more" type="button" aria-expanded="false" aria-controls="pv-nav-extra">More</button>
+    <div id="pv-nav-extra" class="pv-nav-extra">
+      <button type="button" aria-controls="tab-intel" class="tab" onclick="showTab('intel',this)">Intel</button>
+      <button type="button" aria-controls="tab-news" class="tab" onclick="showTab('news',this)">News</button>
+      <button type="button" aria-controls="tab-exits" class="tab" onclick="showTab('exits',this)">Journal</button>
+      <button type="button" aria-controls="tab-settings" class="tab" onclick="showTab('settings',this)">Settings</button>
+      <button type="button" aria-controls="tab-pricing" class="tab" onclick="showTab('pricing',this)">Pricing</button>
+      <button type="button" aria-controls="tab-admin" class="tab" id="tab-btn-admin" style="display:none;border-color:var(--green);color:var(--green)" onclick="showTab('admin',this)">⚙ Admin</button>
+    </div>
+  </div>
+</nav>
+<main class="pv-content" id="pv-content" tabindex="-1">
 
 <!-- ===== PORTFOLIO ===== -->
 <div class="section active" id="tab-portfolio">
+  <header class="pv-heading"><div><h1>Portfolio</h1></div><div class="pv-actions"><button type="button" class="pv-primary" onclick="openModal('position')">Add position</button></div></header>
   <div class="sbar">
     <div class="sc g" id="sc-win-card" onclick="setPortfolioFilter('winners')" title="Show only winners"><div class="sc-val" id="s-win"></div><div class="sc-lbl">Winners</div></div>
     <div class="sc r" id="sc-lose-card" onclick="setPortfolioFilter('losers')" title="Show only losers"><div class="sc-val" id="s-lose"></div><div class="sc-lbl">Losers</div></div>
@@ -1116,7 +1172,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <div class="sh" style="flex-direction:row-reverse;">
     <span class="sh-title" id="pos-section-title">YOUR POSITIONS</span>
     <span class="sh-actions">
-      <button class="sh-btn" onclick="openModal('position')">+ Add Position</button>
       <span class="pf-vseg" id="pf-view-seg">
         <button class="pf-vbtn" data-v="detailed" onclick="setPortfolioView('detailed')" title="Detailed cards" aria-label="Detailed cards">▤</button>
         <button class="pf-vbtn" data-v="quick" onclick="setPortfolioView('quick')" title="Quick list" aria-label="Quick list">☰</button>
@@ -1148,10 +1203,10 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== WATCHLIST ===== -->
 <div class="section" id="tab-watchlist">
+  <header class="pv-heading"><div><h1>Watchlist</h1></div><div class="pv-actions"><button type="button" class="pv-primary" onclick="openModal('watch')">Add to watchlist</button></div></header>
   <div class="sh" style="flex-direction:row-reverse;">
-    <span class="sh-title">BUY ON PULLBACK — TARGET ENTRIES</span>
+    <span class="sh-title">Entry targets</span>
     <span class="sh-actions">
-      <button class="sh-btn" onclick="openModal('watch')">+ Add Stock</button>
       <span class="pf-vseg" id="wl-view-seg">
         <button class="pf-vbtn" data-v="detailed" onclick="setWatchView('detailed')" title="Detailed cards" aria-label="Detailed cards">▤</button>
         <button class="pf-vbtn" data-v="quick" onclick="setWatchView('quick')" title="Quick list" aria-label="Quick list">☰</button>
@@ -1166,6 +1221,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== POSITION SIZING ===== -->
 <div class="section" id="tab-intel">
+  <header class="pv-heading"><div><h1>Intel</h1><p>Research candidates and review the signals behind your holdings.</p></div></header>
+  <div class="pv-jumps" role="group" aria-label="Intel sections"><button type="button" onclick="focusWorkspaceSection('isec-gems')">Research radar</button><button type="button" onclick="focusWorkspaceSection('isec-cards')">Holdings deep dive</button></div>
   <style>
     /* X-Ray car energy, scoped to Intel only — redefine the brand tokens so every var(--*) inside this
        tab resolves to the exact X-Ray palette. Zero impact on Portfolio/Dashboard/etc. */
@@ -1493,6 +1550,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== SENTIMENT ===== -->
 <div class="section" id="tab-sentiment">
+  <header class="pv-heading"><div><h1>Sentiment</h1></div></header>
   <style>
     .sent-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;background:var(--surface2);border-radius:8px;}
     .sent-stat{font-size:11px;color:var(--text3);font-family:var(--mono);}
@@ -1577,6 +1635,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== JOURNAL (NEXUS home) ===== -->
 <div class="section" id="tab-exits">
+  <header class="pv-heading"><div><h1>Journal</h1></div></header>
+  <div class="pv-jumps" role="group" aria-label="Journal sections"><button type="button" onclick="focusWorkspaceSection('nexus-brief')">Thesis history</button><button type="button" onclick="focusWorkspaceSection('exit-grid')">Trade log and exit rules</button></div>
   <style>
     #nexus-brief{max-width:780px;margin:18px auto 0;}
     #nexus-brief .nb-hero{font-family:var(--sans);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;}
@@ -1609,6 +1669,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== DECIDE ===== -->
 <div class="section" id="tab-decide">
+  <header class="pv-heading"><div><h1>Decide</h1><p>Check your thesis, size a position, or compare where to deploy your capital.</p></div></header>
+  <div class="pv-jumps" role="group" aria-label="Decide sections"><button type="button" onclick="focusWorkspaceSection('d-ticker')">Thesis check</button><button type="button" onclick="focusWorkspaceSection('decide-sizing-section')">Position sizing</button><button type="button" onclick="focusWorkspaceSection('opportunity-cost-section')">Opportunity cost</button></div>
   <style>
     #tab-decide{font-family:var(--ui);
       --bg:#0a0b0d;--surface:#14161a;--surface2:#1a1d23;--border:#262a31;--border2:#2a2f37;
@@ -1667,17 +1729,16 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </style>
   <div class="decide-box">
     <button class="xray-snap decide-snap" title="Save snapshot image" aria-label="Save snapshot" onclick="snapshotDecide(event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
-    <div class="dq">Should I buy this stock?</div>
-    <div class="dsub">Complete all fields honestly. The tool is designed to be skeptical — not to confirm what you already want to do.</div>
+    <h2 class="dq">Pressure-test a thesis</h2>
     <div class="dwarning" id="d-warn"></div>
     <div id="d-portfolio-banner" style="display:none;background:var(--yellow-dim);border:1px solid var(--yellow);border-radius:7px;padding:10px 12px;font-size:12px;color:var(--yellow);margin-bottom:10px;"></div>
     <div id="d-fomo-banner" style="display:none;background:var(--yellow-dim);border:1px solid var(--yellow);border-radius:7px;padding:10px 12px;font-size:12px;color:var(--yellow);margin-bottom:10px;"></div>
-    <div class="dfield"><label class="dlabel">Ticker symbol</label>
+    <div class="dfield"><label class="dlabel" for="d-ticker">Ticker symbol</label>
       <div style="display:flex;gap:8px">
         <div class="xr-searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1fdf64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input class="dinput" id="d-ticker" placeholder="NVDA, TSLA, BTC-USD…" style="font-family:var(--mono);font-weight:700;text-transform:uppercase" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="onDecideTickerInput(this)" onkeydown="if(event.key==='Enter')lookupDecideTicker()"></div>
         <button class="xr-searchbtn" onclick="lookupDecideTicker()">Lookup</button>
       </div>
-      <div class="panel-sub" id="d-lookup-status" style="margin-top:4px;min-height:14px"></div>
+      <div class="panel-sub" id="d-lookup-status" role="status" style="margin-top:4px;min-height:14px"></div>
     </div>
     <div class="dgrid">
       <div class="dfield"><label class="dlabel">Current price ($)</label><input class="dinput" id="d-price" type="number" step="0.01" placeholder="auto-fills on lookup"></div>
@@ -1771,7 +1832,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="dfield"><label class="dlabel">What's your exit rule if it goes wrong?</label><input class="dinput" id="d-exit" placeholder="e.g. Stop loss at $6 if FEOC allegations confirmed" autocomplete="off" spellcheck="false"></div>
     <div class="dfield" style="border-left:3px solid var(--red);padding-left:10px;margin-top:4px"><label class="dlabel" style="color:var(--red)">Pre-Mortem: imagine it's 6 months from now and this is down 60%. What went wrong?</label><textarea class="dinput" id="d-bear-case" placeholder="e.g. Trial failed, FDA rejected, competition undercut pricing, macro reversal..." style="height:60px;resize:vertical;font-family:var(--sans)" autocomplete="off" spellcheck="false"></textarea></div>
     <button class="dbtn" onclick="runDecide()">Analyze This Trade</button>
-    <div class="dresult" id="d-result"></div>
+    <div class="dresult" id="d-result" role="status"></div>
   </div>
   <div class="decide-tools-row">
   <div class="decide-sizing dt-open" id="decide-sizing-section">
@@ -1902,6 +1963,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== DASHBOARD (merged with Review) ===== -->
 <div class="section" id="tab-dashboard">
+  <header class="pv-heading"><div><h1>Dashboard</h1></div></header>
 
   <!-- PROFILE PROMPT CARD (populated by renderDashboardProfile) -->
   <div id="profile-prompt-card"></div>
@@ -1988,11 +2050,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     @media(max-width:600px){.news-search-hero{flex-wrap:wrap;}.news-search-hero input{flex:1 1 100%;}}
   </style>
   <div id="news-hero">
-    <div class="nh-h">The news that moves your book.</div>
-    <div class="nh-s">Every headline across your portfolio, watchlist, and any ticker you search — freshest first.</div>
+    <h1 class="nh-h" style="margin:0">News &amp; filings</h1>
+    <div class="nh-s">Read headlines and filings for your holdings, watchlist, or a ticker you search.</div>
   </div>
   <div class="news-search news-search-hero">
-    <div class="xr-searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1fdf64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="news-ticker-search" placeholder="NVDA, TSLA, BTC-USD…" autocomplete="off" autocorrect="off" spellcheck="false" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')searchNewsTicker()" style="text-transform:uppercase"></div>
+    <div class="xr-searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1fdf64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="news-ticker-search" aria-label="Search news by ticker" placeholder="NVDA, TSLA, BTC-USD…" autocomplete="off" autocorrect="off" spellcheck="false" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')searchNewsTicker()" style="text-transform:uppercase"></div>
     <button class="xr-searchbtn" onclick="searchNewsTicker()">Search</button>
     <button class="tool-btn" id="news-clear-btn" onclick="clearNewsFilter()" style="display:none">Clear Filter</button>
   </div>
@@ -2015,6 +2077,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== ADMIN (owner-only) ===== -->
 <div class="section" id="tab-admin">
+  <header class="pv-heading"><div><h1>Admin</h1></div></header>
   <!-- JARVIS HUB — the founder's cockpit. Feel the heartbeat of Plainview. -->
   <div id="jarvis-hub" style="margin-top:8px">
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
@@ -2197,6 +2260,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== SETTINGS ===== -->
 <div class="section" id="tab-settings">
+  <header class="pv-heading"><div><h1>Settings</h1></div></header>
   <div class="sh"><span class="sh-title">YOUR PLAN</span></div>
   <div id="plan-card-wrap"></div>
   <div class="sh"><span class="sh-title">YOU</span></div>
@@ -2243,6 +2307,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 
+</main>
 </div>
 
 <!-- CHART POPOVER (singleton, lives outside render cycle) -->
@@ -7832,7 +7897,10 @@ function renderDashboardHero() {
   const progSub = !priced ? '' : `${pct.toFixed(1)}% of goal · ${remainStr} remaining`;
 
   el.innerHTML = `
-    <div class="dash-section-h" style="margin-top:0"><span class="dd-kick">✦ Command deck</span></div>
+    <div class="dd-two">
+      <div class="dd-card dd-panel"><div class="dd-panel-h">Needs attention <span style="font-size:11px;color:var(--text3);font-weight:400">ranked by NEXUS</span></div>${attnHtml}</div>
+      <div class="dd-card dd-panel"><div class="dd-panel-h">Upcoming catalysts</div>${timelineHtml}</div>
+    </div>
     <div class="dd-deck">
       <div class="dd-card dd-l">
         <div class="dd-greet">${greet}</div>
@@ -7869,12 +7937,8 @@ function renderDashboardHero() {
       </div>
     </div>
     ${heatmapTiles ? `<div class="dash-section-h">Portfolio map <span class="m">· ${hmRows.length} holding${hmRows.length === 1 ? '' : 's'} · sized by weight, colored by return · click to X-Ray</span></div><div class="dd-card dd-panel"><div class="dash-heatmap">${heatmapTiles}</div></div>` : ''}
-    <div class="dash-section-h">Capital <span class="m">· where the next dollar goes · gates, not averages</span></div>
-    <div class="dd-card dd-panel"><div class="dd-panel-h">💰 Best places for new capital <span style="font-size:11px;color:var(--text3);font-weight:400">ranked by Business · Argument · Setup</span></div>${capitalHtml}</div>
-    <div class="dd-two">
-      <div class="dd-card dd-panel"><div class="dd-panel-h">🔥 Needs attention <span style="font-size:11px;color:var(--text3);font-weight:400">ranked by NEXUS</span></div>${attnHtml}</div>
-      <div class="dd-card dd-panel"><div class="dd-panel-h">📅 Upcoming catalysts</div>${timelineHtml}</div>
-    </div>
+    <div class="dash-section-h">Capital </div>
+    <div class="dd-card dd-panel"><div class="dd-panel-h">Candidates for new capital <span style="font-size:11px;color:var(--text3);font-weight:400">ranked by Business · Argument · Setup</span></div>${capitalHtml}</div>
     <div class="dash-section-h">Exposure <span class="m">· where your capital actually sits</span></div>
     <div class="dd-card dd-panel">
       <div class="dd-expo-head"><div class="dd-seg">
@@ -14920,6 +14984,27 @@ function injectTabTeaser(tabName, featureLabel){
     + '</div></div>';
   tab.insertBefore(teaser, tab.firstChild);
 }
+const workspaceMore = document.getElementById('pv-more');
+const workspaceExtra = document.getElementById('pv-nav-extra');
+function setWorkspaceMenu(open) {
+  workspaceMore.setAttribute('aria-expanded', String(open));
+  workspaceExtra.classList.toggle('is-open', open);
+}
+workspaceMore.addEventListener('click', () => {
+  setWorkspaceMenu(workspaceMore.getAttribute('aria-expanded') !== 'true');
+});
+document.getElementById('main-tabs').addEventListener('keydown', event => {
+  if (event.key === 'Escape' && workspaceMore.getAttribute('aria-expanded') === 'true') {
+    setWorkspaceMenu(false);
+    workspaceMore.focus();
+  }
+});
+function focusWorkspaceSection(id) {
+  const target = document.getElementById(id);
+  if (target.tabIndex < 0) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start' });
+}
 const PAID_TABS = { exits:'NEXUS judgment' };
 function showTab(name, btn, skipUrl) {
   if (PAID_TABS[name]) {
@@ -14930,9 +15015,19 @@ function showTab(name, btn, skipUrl) {
   }
   window._currentTab = name; // tracked so price-fetch status can stay quiet on non-price tabs
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#main-tabs .tab').forEach(tab => {
+    tab.classList.remove('active');
+    tab.removeAttribute('aria-current');
+  });
   document.getElementById('tab-'+name).classList.add('active');
   btn.classList.add('active');
+  btn.setAttribute('aria-current', 'page');
+  const activeInMore = workspaceExtra.contains(btn);
+  const restoreFocus = activeInMore && document.activeElement === btn && workspaceMore.getClientRects().length;
+  workspaceMore.classList.toggle('pv-current', activeInMore);
+  workspaceMore.textContent = activeInMore ? btn.textContent.trim() : 'More';
+  setWorkspaceMenu(false);
+  if (restoreFocus) workspaceMore.focus();
   try {
   if (name === 'dashboard') { _dashAnimate = true; renderDashboardHero(); loadNexusMemory(); renderOvernightPulse(); refreshOvernightPulse(); }
   if (name === 'news') {
@@ -14961,8 +15056,7 @@ function showTab(name, btn, skipUrl) {
     if (!_sentimentLoaded || age > 20*60*1000) { _sentimentLoaded = true; refreshSentimentHub(false); }
   }
   } catch (tabErr) { console.error('[Plainview] Tab ' + name + ' render failed:', tabErr); }
-  // Scroll active tab into view on mobile
-  btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'nearest'});
+  if (!skipUrl && location.pathname !== TAB_PATHS[name]) window.scrollTo(0, 0);
   maybeShowCoach(name); // one-time onboarding tip for this section
   if (!skipUrl && TAB_PATHS[name]) { try { history.pushState(null, '', TAB_PATHS[name]); } catch (_) {} }
 }
