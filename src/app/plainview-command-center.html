@@ -1154,7 +1154,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .pv-position-actions .ca-btn{padding:5px 10px;min-height:34px;font-size:.75rem}
 .pv-position-actions .pv-recheck{color:var(--green);border-color:var(--green-dim);background:var(--green-dim)}
 .pv-position-metrics.cstats-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:5px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
-.pv-position-metrics>.cst{min-width:0;overflow-wrap:anywhere;order:0;border-radius:6px}
+.pv-position-metrics>.cst{min-width:0;overflow-wrap:anywhere;border-radius:6px}
+.pv-position-metrics>.cst:nth-child(n){order:0}
 .pv-position-metrics>.cst:first-child,.pv-position-metrics>.cst:last-child{grid-column:1/-1}
 .pv-position-metrics>.cst:last-child{padding:0;background:transparent}
 .pv-position-metrics .perf-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
