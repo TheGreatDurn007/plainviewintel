@@ -1081,6 +1081,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 #tab-portfolio .sh-actions,#tab-watchlist .sh-actions{flex-wrap:wrap}
 .pv-content :where(.pf-vbtn,.sh-btn){min-height:36px}
 #tab-decide .dinput{font-size:1rem}
+.pv-research-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.pv-research-links[hidden]{display:none}
 #tab-decide .dfield label{overflow-wrap:anywhere}
 #tab-decide .dgrid>*,#tab-settings .settings-grid>*{min-width:0}
 #tab-decide .decide-tools-row .decide-sizing{box-sizing:border-box;width:100%}
@@ -1739,6 +1741,10 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         <button class="xr-searchbtn" onclick="lookupDecideTicker()">Lookup</button>
       </div>
       <div class="panel-sub" id="d-lookup-status" role="status" style="margin-top:4px;min-height:14px"></div>
+      <div id="pv-research-links" class="pv-research-links pv-actions" role="group" aria-label="Evidence for this ticker" hidden>
+        <button type="button" data-research-tab="xray">Open X-Ray</button>
+        <button type="button" data-research-tab="news">Read news and filings</button>
+      </div>
     </div>
     <div class="dgrid">
       <div class="dfield"><label class="dlabel">Current price ($)</label><input class="dinput" id="d-price" type="number" step="0.01" placeholder="auto-fills on lookup"></div>
@@ -2430,15 +2436,7 @@ let currentMarketSession = 'regular';
   } catch(e){}
 })();
 // Reflect the embedded X-Ray's scanned ticker in the browser URL (so a search shows in the URL + is shareable).
-window.addEventListener('message', function(e){
-  try {
-    if (e.origin !== location.origin || !e.data || e.data.type !== 'pv-xray-path') return;
-    var sec = document.getElementById('tab-xray');
-    if (!sec || getComputedStyle(sec).display === 'none') return;
-    var p = String(e.data.path || '');
-    history.replaceState({}, '', p ? '/x-ray/' + p : '/x-ray');
-  } catch(err){}
-});
+
 let appSettings = { displayName:'', polygonKey:'', finnhubKey:'', alphaKey:'', fmpKey:'', requireAiThesis:true, goalAmount:100000, goalCurrency:'CAD', goalDeadline:'2026-12-31', goalContribution:500, celebratedMilestones:[], profileComplete:false, investingStyle:'', riskTolerance:'', primaryMarkets:'', timeHorizon:'', firstRunSeen:false, privacyMode:false, watchView:'detailed', coachSeen:{}, radarDismissed:{}, lastNexusSweep:'' };
 function getInvestorProfile() {
   const totalValue = positions.reduce((s, p) => s + (p.price || 0) * (p.shares || 0) * (p.currency === 'USD' ? USD_CAD : 1), 0) || null;
@@ -7513,12 +7511,51 @@ function goTab(name) {
 }
 
 // ─── Journey bridges: connect every surface so users flow naturally ─────────
+function workspaceTicker(value) {
+  const ticker = String(value ?? '').trim().toUpperCase();
+  return /^[A-Z0-9^=][A-Z0-9.^=\-]{0,23}$/.test(ticker) ? ticker : '';
+}
+function workspaceScan(value) {
+  const scan = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  return /^[A-Z0-9^=][A-Z0-9.^=\-]{0,143}$/.test(scan) ? scan : '';
+}
+function loadWorkspaceXray(scan) {
+  const frame = document.getElementById('xray-frame');
+  const path = '/x-ray' + (scan ? '/' + encodeURIComponent(scan).replace(/-VS-/g, '-vs-') : '') + '?embed=1';
+  if (frame.getAttribute('src') !== path) frame.src = path;
+}
+function workspaceTickerUrl(tab, ticker) {
+  return TAB_PATHS[tab] + '?t=' + encodeURIComponent(ticker);
+}
+function openTickerWorkspace(tab, value) {
+  const ticker = workspaceTicker(value);
+  const button = document.querySelector('#main-tabs [aria-controls="tab-' + tab + '"]');
+  if (!ticker || !button) return;
+  const path = workspaceTickerUrl(tab, ticker);
+  if (location.pathname + location.search !== path) history.pushState(null, '', path);
+  showTab(tab, button, true);
+  hydrateTickerWorkspace(tab, ticker);
+  window.scrollTo(0, 0);
+}
+function hydrateTickerWorkspace(tab, ticker) {
+  if (tab === 'xray') loadWorkspaceXray(ticker);
+  if (tab === 'decide') {
+    const input = document.getElementById('d-ticker');
+    const current = workspaceTicker(input.value);
+    input.value = ticker;
+    if (current !== ticker || document.getElementById('pv-research-links').hidden) {
+      onDecideTickerInput(input);
+      updateTickerLinks();
+      lookupDecideTicker();
+    }
+  }
+  if (tab === 'news') {
+    document.getElementById('news-ticker-search').value = ticker;
+    searchNewsTicker();
+  }
+}
 function goDecide(ticker) {
-  ticker = String(ticker).toUpperCase();
-  goTab('decide');
-  var inp = document.getElementById('d-ticker');
-  if (inp) { inp.value = ticker; inp.dispatchEvent(new Event('input')); }
-  setTimeout(function(){ try { lookupDecideTicker(); } catch(e){} }, 200);
+  openTickerWorkspace('decide', ticker);
 }
 function goAddPosition(ticker, data) {
   ticker = String(ticker).toUpperCase();
@@ -7550,12 +7587,7 @@ function goAddWatch(ticker) {
 
 // Click a ranked attention row → drop the ticker into X-Ray and scan it (the conviction-engine drill-in).
 function attentionDrill(ticker) {
-  if (!ticker) return;
-  // Open the in-app X-Ray tab (instant) and point the embedded scanner at this ticker.
-  const btn = document.querySelector('.tab[onclick*="\'xray\'"]');
-  if (btn) showTab('xray', btn);
-  const f = document.getElementById('xray-frame');
-  if (f) f.src = '/x-ray/' + encodeURIComponent(String(ticker).toUpperCase()) + '?embed=1';
+  openTickerWorkspace('xray', ticker);
 }
 
 // Quick Scan — the cockpit's inline mini-tool. Type a ticker → instant X-Ray score + price right on
@@ -14919,6 +14951,19 @@ function showUpgradeModal(featureLabel){
 const PATH_TABS = {'/':'portfolio','/home':'portfolio','/watchlist':'watchlist','/x-ray':'xray','/intel':'intel','/decide':'decide','/news':'news','/dashboard':'dashboard','/sentiment':'sentiment','/journal':'exits','/settings':'settings','/pricing':'pricing','/admin':'admin'};
 // Auto-size the embedded X-Ray iframe to its content (it posts its height).
 window.addEventListener('message', function(e){
+  const frame = document.getElementById('xray-frame');
+  if (!frame || e.origin !== location.origin || e.source !== frame.contentWindow || !e.data) return;
+  if (e.data.type === 'pv-xray-path') {
+    if (window._currentTab !== 'xray') return;
+    const scan = workspaceScan(e.data.path);
+    const path = scan ? '/x-ray?scan=' + encodeURIComponent(scan) : '/x-ray';
+    if (location.pathname + location.search !== path) history.replaceState(null, '', path);
+    return;
+  }
+  if (typeof e.data.pvDecideTicker === 'string') {
+    if (window._currentTab === 'xray') goDecide(e.data.pvDecideTicker);
+    return;
+  }
   if (e && e.data && typeof e.data.pvXrayHeight === 'number') { var f = document.getElementById('xray-frame'); if (f) f.style.height = Math.max(640, e.data.pvXrayHeight + 24) + 'px'; }
   // Toast relayed from the embedded X-Ray iframe — show it in this (real) viewport.
   if (e && e.data && typeof e.data.pvUpgrade === 'string') { showUpgradeModal(e.data.pvUpgrade); }
@@ -14928,18 +14973,14 @@ window.addEventListener('message', function(e){
     t.textContent = e.data.pvToast; t.style.opacity = '1'; clearTimeout(t._h); t._h = setTimeout(function(){ t.style.opacity = '0'; }, 1900);
   }
 });
-function openTabFromUrl(){
-  const tab = PATH_TABS[(location.pathname.replace(/\/+$/,'')||'/')] || 'portfolio';
-  const btn = document.querySelector('.tab[onclick*="\''+tab+'\'"]') || document.querySelector('.tab');
+function openTabFromUrl() {
+  const tab = PATH_TABS[location.pathname.replace(/\/+$/, '') || '/'] || 'portfolio';
+  const btn = document.querySelector('#main-tabs [aria-controls="tab-' + tab + '"]');
   if (btn) showTab(tab, btn, true);
-  // Decide deep-link (e.g. from the X-Ray "Test this thesis" CTA): /decide?t=NVDA → prefill + look up.
-  if (tab === 'decide') {
-    try {
-      const t = (new URLSearchParams(location.search).get('t') || '').trim().toUpperCase();
-      const inp = document.getElementById('d-ticker');
-      if (t && inp) { inp.value = t; setTimeout(function(){ try { lookupDecideTicker(); } catch(e){} }, 200); }
-    } catch (e) {}
-  }
+  const params = new URLSearchParams(location.search);
+  const ticker = workspaceTicker(params.get('t'));
+  if (tab === 'xray') loadWorkspaceXray(workspaceScan(params.get('scan')) || ticker);
+  else if (ticker) hydrateTickerWorkspace(tab, ticker);
 }
 // Paid-feature tabs → which tier feature they require. DORMANT until PAID_GATING_ENABLED is on; then a
 // free user clicking one is routed to Pricing instead. DOCTRINE: "track free, judgment paid" — Portfolio,
@@ -14984,6 +15025,16 @@ function injectTabTeaser(tabName, featureLabel){
     + '</div></div>';
   tab.insertBefore(teaser, tab.firstChild);
 }
+const tickerLinks = document.getElementById('pv-research-links');
+const decideTickerField = document.getElementById('d-ticker');
+function updateTickerLinks() {
+  tickerLinks.hidden = !workspaceTicker(decideTickerField.value);
+}
+decideTickerField.addEventListener('input', updateTickerLinks);
+tickerLinks.addEventListener('click', event => {
+  const button = event.target.closest('button[data-research-tab]');
+  if (button) openTickerWorkspace(button.dataset.researchTab, decideTickerField.value);
+});
 const workspaceMore = document.getElementById('pv-more');
 const workspaceExtra = document.getElementById('pv-nav-extra');
 function setWorkspaceMenu(open) {

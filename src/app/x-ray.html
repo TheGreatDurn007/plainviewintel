@@ -514,6 +514,10 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
   // the real app, not the X-Ray tab's iframe — the old location.href bug loaded /login inside the tab).
   function xrThesisCta(sym){
     var dest = window.__pvAuth ? ('/decide?t=' + encodeURIComponent(sym || '')) : '/login';
+    if (window.self !== window.top && window.__pvAuth) {
+      window.parent.postMessage({pvDecideTicker: sym}, location.origin);
+      return;
+    }
     try { if (window.self !== window.top) { window.top.location.href = dest; return; } } catch(e){}
     location.href = dest;
   }
