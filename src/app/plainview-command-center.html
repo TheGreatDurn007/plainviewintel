@@ -1128,6 +1128,42 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 #tab-dashboard .dd-two{gap:14px;margin:0 0 18px}
 #tab-dashboard .dd-two .dd-card{border-radius:15px}
 #tab-dashboard .dd-panel-h{font-size:.875rem;letter-spacing:0}
+
+/* Portfolio position cards */
+#pos-grid .pv-position-card{padding:clamp(13px,1.7vw,22px)}
+#pos-grid .pv-position-card .card-top{margin-bottom:12px}
+#pos-grid .pv-position-card .cname{font:700 .9375rem/1.4 var(--ui)}
+#pos-grid .pv-position-card .cval{font-size:1rem}
+#pos-grid .pv-position-card .cpnl{font-size:.8125rem}
+.pv-position-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:10px}
+.pv-position-actions .ca-btn{padding:5px 10px;min-height:34px;font-size:.75rem}
+.pv-position-actions .pv-recheck{color:var(--green);border-color:var(--green-dim);background:var(--green-dim)}
+.pv-position-metrics.cstats-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,.9fr) minmax(0,1.8fr);gap:6px;margin:0 0 10px}
+.pv-position-metrics .cst{min-width:0;overflow-wrap:anywhere}
+.pv-position-metrics .cst:nth-child(n){order:0}
+.pv-position-panels{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:8px}
+.pv-position-panel{min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--surface);font-family:var(--ui)}
+.pv-position-panel>summary{min-height:43px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:7px 11px;cursor:pointer;color:var(--text);font-size:.8125rem;font-weight:650;list-style:none}
+.pv-position-panel>summary::-webkit-details-marker{display:none}
+.pv-position-panel>summary::after{content:'+';margin-left:auto;color:var(--text3);font-size:1rem}
+.pv-position-panel[open]>summary{border-bottom:1px solid var(--border)}
+.pv-position-panel[open]>summary::after{content:'−'}
+.pv-position-panel-meta{color:var(--text2);font-size:.75rem;font-weight:500}
+.pv-position-panel-body{padding:10px}
+.pv-position-panel-body .cthesis,.pv-position-panel-body .bear-case-body,.pv-position-panel-body .cexit{font-size:.8125rem;overflow-wrap:anywhere}
+.pv-position-panel-body .cexit+.cexit{margin-top:5px}
+.pv-position-panel-body .cexit b{font-family:var(--ui)}
+.pv-position-note{margin:0 0 7px;font-size:.75rem;color:var(--text2)}
+.pv-position-alert:empty{display:none}
+.pv-asset-metrics{margin-top:8px}
+.pv-asset-metrics .cstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){
+  .pv-position-metrics.cstats-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pv-position-metrics .cst:nth-child(4){grid-column:1/-1}
+  .pv-position-panels{grid-template-columns:minmax(0,1fr)}
+  .pv-position-actions{justify-content:flex-start}
+  .pv-position-actions .ca-btn{min-height:42px}
+}
 </style>
 </head>
 <body>
@@ -4063,6 +4099,48 @@ function _nexusTrendChip(ticker){
   } catch(e){ return ''; }
 }
 
+function positionCardActions(p, index) {
+  const ticker = escapeHtml(JSON.stringify(p.id)).replace(/'/g, '&#39;');
+  return '<div class="pv-position-actions" aria-label="Position actions" role="group">'
+    + '<button type="button" class="ca-btn pv-recheck" onclick="goDecide(' + ticker + ')">Re-check</button>'
+    + '<button type="button" class="ca-btn" onclick="toggleIntelBrief(' + ticker + ')">Intel</button>'
+    + '<button type="button" class="ca-btn" onclick="openEdit(' + index + ')">Edit</button>'
+    + '<button type="button" class="ca-btn del" onclick="deletePos(' + index + ')">Delete</button></div>';
+}
+
+function positionCardResearch(p) {
+  const id = p.id;
+  const brief = intelBriefCache[id];
+  const thesis = typeof p.thesis === 'string' && p.thesis.trim();
+  const result = thesisStatusCache[id];
+  const verdict = thesis && result?.status
+    ? (result.scorecard ? _verdictBadge(result.scorecard.verdict).label : thesisStatusMeta(result.status).label)
+    : thesis ? 'Check pending' : '';
+  const intelDetails = brief?.text
+    ? '<details class="intel-brief"' + _detailsOpenAttr(id + ':position-intel') + '><summary><span class="intel-brief-label">Intel brief</span>'
+      + '<span class="intel-brief-ts">' + escapeHtml(new Date(brief.timestamp).toLocaleString()) + '</span></summary><div class="intel-brief-body">'
+      + escapeHtml(brief.text) + '</div></details>'
+    : '';
+  const hasPlan = Boolean(p.exit || p.takeProfit || p.risk_note);
+  const plan = [
+    p.exit ? '<div class="cexit"><b>Exit</b> ' + escapeHtml(p.exit) + '</div>' + _exitRuleWarning(p.exit, p.current) : '',
+    p.takeProfit ? '<div class="cexit"><b>Take profit</b> ' + escapeHtml(p.takeProfit) + '</div>' : '',
+    p.risk_note ? '<p class="bear-case-body"><b>Bear case</b> ' + escapeHtml(p.risk_note) + '</p>' : ''
+  ].join('');
+  return '<div class="pv-position-alert">' + nexusContradictionAlert(id) + '</div>'
+    + '<div class="pv-position-panels"><details class="pv-position-panel"' + _detailsOpenAttr(id + ':position-research') + '>'
+    + '<summary>Thesis &amp; evidence' + (verdict ? '<span class="pv-position-panel-meta">' + escapeHtml(verdict) + '</span>' : '') + '</summary>'
+    + '<div class="pv-position-panel-body">' + intelDetails
+    + (p.catalyst ? '<div class="ccat">' + escapeHtml(p.catalyst) + '</div>' : '')
+    + (thesis ? '<div class="cthesis">' + escapeHtml(p.thesis) + '</div>' : '<p class="pv-position-note">No thesis saved.</p>')
+    + (p._thesisSource ? '<p class="pv-position-note">' + (p._thesisSource === 'ai' ? 'AI assessment' : 'Your thesis') + (p._thesisDate ? ' · ' + escapeHtml(p._thesisDate) : '') + '</p>' : '')
+    + (thesis ? thesisStatusCardHtml(id) : '') + _nexusTrendChip(id) + '</div></details>'
+    + '<details class="pv-position-panel"' + _detailsOpenAttr(id + ':position-plan') + '>'
+    + '<summary>Exit plan' + (hasPlan ? '' : '<span class="pv-position-panel-meta">No plan saved</span>') + '</summary>'
+    + '<div class="pv-position-panel-body">' + (hasPlan ? plan : '<p class="pv-position-note">Edit this position to save an exit, profit target, or bear case.</p>')
+    + '</div></details></div>';
+}
+
 function renderPositions() {
   const grid = document.getElementById('pos-grid');
   const _seg = document.getElementById('pf-view-seg');
@@ -4342,22 +4420,8 @@ function renderPositions() {
           ? `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val flat">—</span></div>`
           : `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val ${v>1?'up':v<-1?'dn':'flat'}">${v>=0?'+':''}${fmtPct(v)}%</span></div>`;
         expandPanel = `<div class="qv-expand-panel">
-          <div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px">
-            <button class="ca-btn" onclick="goDecide('${safeTk}')" style="background:var(--green);color:#0a0b0d;font-weight:700">Re-check</button>
-            <button class="ca-btn" onclick="toggleIntelBrief('${safeTk}')">Intel</button>
-            <button class="ca-btn" onclick="openEdit(${i})">Edit</button>
-            <button class="ca-btn del" onclick="deletePos(${i})">Del</button>
-          </div>
-          <div class="card-body" style="margin-top:4px">
-            <div class="card-body-left">
-              ${intelBriefCache[p.id]?.text ? `<details class="intel-brief" style="margin-bottom:8px" ${openIntelBriefTicker === p.id ? 'open' : ''} ontoggle="this.open ? (openIntelBriefTicker='${p.id}') : (openIntelBriefTicker === '${p.id}' && (openIntelBriefTicker=null))"><summary><span class="intel-brief-label">Intel Brief</span><span class="intel-brief-ts">${new Date(intelBriefCache[p.id].timestamp).toLocaleString()}</span></summary><div class="intel-brief-body">${escapeHtml(intelBriefCache[p.id].text)}</div></details>` : ''}
-              ${p.catalyst ? `<div class="ccat">${p.catalyst}</div>` : ''}
-              ${p.thesis ? `<div class="cthesis">${p.thesis}</div>${p._thesisSource ? `<div style="font-size:10px;color:var(--text3);margin:-2px 0 4px">${p._thesisSource === 'ai' ? 'AI assessment' : 'Your thesis'}${p._thesisDate ? ' · ' + p._thesisDate : ''}</div>` : ''}${nexusContradictionAlert(p.id)}${thesisStatusCardHtml(p.id)}${_nexusTrendChip(p.id)}` : ''}
-              ${p.exit ? `<details class="cexit-detail"${_detailsOpenAttr(p.id + ':exit')}><summary>Exit / Take-Profit</summary><div class="cexit">Exit: ${p.exit}</div>${_exitRuleWarning(p.exit, p.current)}${p.takeProfit ? `<div class="cexit" style="color:var(--green)">Take-profit: ${escapeHtml(p.takeProfit)}</div>` : ''}</details>` : ''}
-              ${p.risk_note ? `<details class="bear-case-detail"${_detailsOpenAttr(p.id + ':bear')}><summary>Bear Case</summary><div class="bear-case-body">${escapeHtml(p.risk_note)}</div></details>` : ''}
-            </div>
-            <div class="card-body-right">
-              <div class="cstats cstats-main">
+          ${positionCardActions(p, i)}
+          <div class="cstats cstats-main pv-position-metrics">
                 <div class="cst"><div class="cst-l">${isCrypto(p)?'Price / Coin':'Price'}</div><div class="cst-v">${renderPriceCellHtml(p, p.currency)}</div></div>
                 <div class="cst"><div class="cst-l">${_unitLabel(p)}</div><div class="cst-v priv-amt">${p.shares.toLocaleString('en',{maximumFractionDigits:isCrypto(p)?6:0})}</div></div>
                 <div class="cst"><div class="cst-l">Avg Cost</div><div class="cst-v priv-amt">${cs}${p.avg.toFixed(2)}</div></div>
@@ -4366,8 +4430,7 @@ function renderPositions() {
                   : `<div class="cst-l">Status</div><div class="cst-v">${statusBadge(p.status)}</div>`
                 }</div>
               </div>
-            </div>
-          </div>
+          ${positionCardResearch(p)}
         </div>`;
       }
 
@@ -4408,13 +4471,7 @@ function renderPositions() {
       ? `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val flat">—</span></div>`
       : `<div class="perf-cell" style="min-width:0;padding:3px 4px"><span class="perf-lbl">${lbl}</span><span class="perf-val ${v>1?'up':v<-1?'dn':'flat'}">${v>=0?'+':''}${fmtPct(v)}%</span></div>`;
     const _hasPerf = _todayPct!==null||_d5!==null||_mo1!==null||_mo3!==null;
-    return `<div class="card ${cls}" data-sec-ticker="${p.id}">
-      <div class="card-actions">
-        <button class="ca-btn" onclick="goDecide('${p.id}')" style="background:var(--green);color:#0a0b0d;font-weight:700">Re-check</button>
-        <button class="ca-btn" onclick="toggleIntelBrief('${p.id}')">Intel</button>
-        <button class="ca-btn" onclick="openEdit(${i})">Edit</button>
-        <button class="ca-btn del" onclick="deletePos(${i})">Del</button>
-      </div>
+    return `<article class="card pv-position-card ${cls}" data-sec-ticker="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.id)} position">
       <div class="card-top" style="align-items:center">
         <div class="card-tl" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span class="tk">${p.id.replace(/-(USD|CAD|USDT)$/i,'')}</span>
@@ -4429,33 +4486,9 @@ function renderPositions() {
         <div class="card-top-val" style="text-align:right;position:relative">
           <div class="cval priv-amt">${fmt(val, cs)}</div>
           <div class="cpnl priv-amt ${gain>=0?'up':'dn'}">${gain>=0?'+':''}${fmt(gain,cs)} (${gain>=0?'+':''}${pct.toFixed(1)}%)</div>
-          <div class="card-actions-mobile">
-            <button class="ca-btn" onclick="goDecide('${p.id}')" style="background:var(--green);color:#0a0b0d;font-weight:700">Re-check</button>
-            <button class="ca-btn" onclick="toggleIntelBrief('${p.id}')">Intel</button>
-            <button class="ca-btn" onclick="openEdit(${i})">Edit</button>
-            <button class="ca-btn del" onclick="deletePos(${i})">Del</button>
-          </div>
         </div>
       </div>
-      <div class="card-body">
-        <div class="card-body-left">
-          ${intelBriefCache[p.id]?.text ? `<details class="intel-brief" style="margin-bottom:8px" ${openIntelBriefTicker === p.id ? 'open' : ''} ontoggle="this.open ? (openIntelBriefTicker='${p.id}') : (openIntelBriefTicker === '${p.id}' && (openIntelBriefTicker=null))"><summary><span class="intel-brief-label">Intel Brief</span><span class="intel-brief-ts">${new Date(intelBriefCache[p.id].timestamp).toLocaleString()}</span></summary><div class="intel-brief-body">${escapeHtml(intelBriefCache[p.id].text)}</div></details>` : ''}
-          ${p.catalyst?`<div class="ccat">${p.catalyst}</div>`:''}
-          <div class="cthesis">${p.thesis}</div>
-          ${p._thesisSource ? `<div style="font-size:10px;color:var(--text3);margin:-2px 0 4px">${p._thesisSource === 'ai' ? 'AI assessment' : 'Your thesis'}${p._thesisDate ? ' · ' + p._thesisDate : ''}</div>` : ''}
-          ${nexusContradictionAlert(p.id)}
-          ${p.thesis && p.thesis.trim() ? thesisStatusCardHtml(p.id) : ''}
-          ${_nexusTrendChip(p.id)}
-          <details class="cexit-detail"${_detailsOpenAttr(p.id + ':exit')}>
-            <summary>Exit / Take-Profit</summary>
-            <div class="cexit">Exit: ${p.exit}</div>
-            ${_exitRuleWarning(p.exit, p.current)}
-            ${p.takeProfit ? `<div class="cexit" style="color:var(--green)">Take-profit: ${escapeHtml(p.takeProfit)}</div>` : ''}
-          </details>
-          ${p.risk_note ? `<details class="bear-case-detail"${_detailsOpenAttr(p.id + ':bear')}><summary>Bear Case</summary><div class="bear-case-body">${escapeHtml(p.risk_note)}</div></details>` : ''}
-        </div>
-        <div class="card-body-right">
-          <div class="cstats cstats-main">
+      <div class="cstats cstats-main pv-position-metrics">
             <div class="cst"><div class="cst-l">${isCrypto(p)?'Price / Coin':'Price'}</div><div class="cst-v">${renderPriceCellHtml(p, p.currency)}</div></div>
             <div class="cst"><div class="cst-l">${_unitLabel(p)}</div><div class="cst-v priv-amt">${p.shares.toLocaleString('en',{maximumFractionDigits:isCrypto(p)?6:0})}</div></div>
             <div class="cst"><div class="cst-l">Avg Cost</div><div class="cst-v priv-amt">${cs}${p.avg.toFixed(2)}</div></div>
@@ -4464,7 +4497,9 @@ function renderPositions() {
               : `<div class="cst-l">Status</div><div class="cst-v">${statusBadge(p.status)}</div>`
             }</div>
           </div>
-          ${isCrypto(p) ? (() => {
+      ${positionCardActions(p, i)}
+      ${positionCardResearch(p)}
+      ${isCrypto(p) ? `<details class="pv-position-panel pv-asset-metrics"${_detailsOpenAttr(p.id + ':position-asset')}><summary>Crypto metrics</summary><div class="pv-position-panel-body">${isCrypto(p) ? (() => {
             const athPct = p.cryptoAthPct || 0;
             const athBarW = Math.max(0, Math.min(100, 100 + athPct));
             const supplyPct = p.cryptoMaxSupply ? (p.cryptoCirculating / p.cryptoMaxSupply * 100) : null;
@@ -4476,10 +4511,8 @@ function renderPositions() {
             </div>
             <div style="margin:4px 0 6px"><div style="font-size:9px;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px">From ATH ${athPct.toFixed(0)}% — recovery bar</div><div style="background:var(--surface2);border-radius:3px;height:5px;overflow:hidden"><div style="height:100%;width:${athBarW.toFixed(1)}%;background:${athBarW>70?'var(--green)':athBarW>40?'var(--yellow)':'var(--red)'};transition:width .4s"></div></div></div>
             ${supplyPct !== null ? `<div class="cst" style="margin-bottom:6px"><div class="cst-l">Supply</div><div class="cst-v">${supplyPct.toFixed(0)}% of max circulating — ${(p.cryptoCirculating/1e9).toFixed(2)}B / ${(p.cryptoMaxSupply/1e9).toFixed(2)}B</div></div>` : ''}`;
-          })() : ''}
-        </div>
-      </div>
-    </div>`;
+          })() : ''}</div></details>` : ''}
+    </article>`;
   }).join('');
 
   const titleEl = document.getElementById('pos-section-title');
@@ -13469,6 +13502,9 @@ function toggleIntelBrief(ticker) {
   if (openIntelBriefTicker === ticker) { openIntelBriefTicker = null; renderAll(); return; }
   requireProfile(() => {
     openIntelBriefTicker = ticker;
+    window.openCardDetails = window.openCardDetails || new Set();
+    window.openCardDetails.add(ticker + ':position-research');
+    window.openCardDetails.add(ticker + ':position-intel');
     const cached = intelBriefCache[ticker];
     const fresh = cached && cached.ai && !cached.loading && (Date.now() - new Date(cached.timestamp).getTime() < 10 * 60 * 1000);
     if (fresh) { renderAll(); return; }
