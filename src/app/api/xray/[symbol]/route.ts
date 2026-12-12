@@ -104,13 +104,18 @@ type ForwardEstimatesResult = { nextQEps: number | null; fyRevenue: number | nul
 
 async function fetchEarningsHistory(symbol: string): Promise<EarningsHistoryResult | null> {
   const key = process.env.FINNHUB_API_KEY; if (!key) return null;
-  const sym = symbol.replace(/\.(TO|V|CN|NE)$/i, "");
+  const sym = encodeURIComponent(symbol);
   try {
     const res = await fetch(`https://finnhub.io/api/v1/stock/earnings?symbol=${sym}&token=${key}`, { next: { revalidate: 43200 } });
     if (!res.ok) return null;
     const data = await res.json() as Array<{ period?: string; actual?: number; estimate?: number; surprise?: number; surprisePercent?: number }>;
     if (!Array.isArray(data) || data.length === 0) return null;
-    const quarters: EarningsQuarter[] = data.map(d => ({
+    const today = new Date().toISOString().slice(0, 10);
+    const completed = data.filter(row => typeof row?.period === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(row.period) && row.period <= today &&
+      Number.isFinite(row.actual) && Number.isFinite(row.estimate));
+    completed.sort((a, b) => (b.period ?? "").localeCompare(a.period ?? ""));
+    const quarters: EarningsQuarter[] = completed.map(d => ({
       period: d.period ?? "",
       actual: d.actual != null && Number.isFinite(d.actual) ? d.actual : null,
       estimate: d.estimate != null && Number.isFinite(d.estimate) ? d.estimate : null,
@@ -128,7 +133,7 @@ async function fetchEarningsHistory(symbol: string): Promise<EarningsHistoryResu
 
 async function fetchForwardEstimates(symbol: string): Promise<ForwardEstimatesResult | null> {
   const key = process.env.FINNHUB_API_KEY; if (!key) return null;
-  const sym = symbol.replace(/\.(TO|V|CN|NE)$/i, "");
+  const sym = encodeURIComponent(symbol);
   try {
     const [epsRes, revRes] = await Promise.all([
       fetch(`https://finnhub.io/api/v1/stock/eps-estimate?symbol=${sym}&freq=quarterly&token=${key}`, { next: { revalidate: 43200 } }),
@@ -1551,9 +1556,19 @@ function appendEarningsAndForwardTiles(
   if (earningsHist && earningsHist.total > 0 && Array.isArray(result.metrics)) {
     const bt = earningsHist.beats, tot = earningsHist.total;
     const pct = earningsHist.avgSurprise;
+    const latest = earningsHist.quarters[0];
+    const actual = latest?.actual;
+    const estimate = latest?.estimate;
+    if (latest && actual != null && estimate != null) {
+      result.metrics.push({
+        label: "Latest Reported EPS",
+        value: actual > estimate ? "Beat" : actual < estimate ? "Miss" : "In line",
+        status: actual > estimate ? "good" : actual < estimate ? "bad" : "watch",
+        context: "Fiscal period ended " + latest.period + " · Actual " + actual.toFixed(2) + " vs " + estimate.toFixed(2) + " estimate",
+      });
+    }
     result.metrics.push(
       { label: "Earnings Track", value: `${bt}/${tot} beats`, status: bt / tot >= 0.75 ? "good" : bt / tot >= 0.5 ? "watch" : "bad", context: pct != null ? `Avg surprise ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%` : undefined },
-      { label: "Last Earnings", value: earningsHist.quarters[0] ? `${(earningsHist.quarters[0].surprise ?? 0) >= 0 ? "Beat" : "Miss"} ${earningsHist.quarters[0].surprisePercent != null ? (earningsHist.quarters[0].surprisePercent >= 0 ? "+" : "") + earningsHist.quarters[0].surprisePercent.toFixed(1) + "%" : ""}` : "—", status: earningsHist.quarters[0] && (earningsHist.quarters[0].surprise ?? 0) >= 0 ? "good" : "bad", context: earningsHist.quarters[0]?.period ? earningsHist.quarters[0].period : undefined },
     );
   }
   if (fwdEst && Array.isArray(result.valuation)) {

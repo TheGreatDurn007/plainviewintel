@@ -378,6 +378,17 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
     .pv-examples{grid-row:3;border-inline-start:0;padding-inline-start:0}
   }
 </style>
+<style>
+:root{--pv-base:#0e1724;--pv-ink:#f0f5fa;--pv-muted:#b8c7da;--pv-accent:#80e8bb;--pv-line:#2b3d53}
+html:not(.embed) .pv-search-area{background:#142031;border-radius:16px}
+html:not(.embed) .pv-search-area .search-box{background:#111d2c}
+html:not(.embed) :is(.signin,.pv-search-area .btn-go){color:#102820}
+html:not(.embed) .pv-example-list button{background:#1b2a3d}
+html:not(.embed) .pv-example-list button:hover{background:#22443f}
+html:not(.embed) .pv-search-error{color:#ffadb6}
+html:not(.embed) #showcase,html:not(.embed) .xr-card{background:#142031;border-color:#2b3d53}
+html:not(.embed) .pv-search-area .hero h1{max-width:14ch}
+</style>
 </head>
 <body>
 <div class="bg-grid"></div><div class="bg-glow"></div>
@@ -392,8 +403,8 @@ window.addEventListener('unhandledrejection',function(e){var x=e&&e.reason;r('un
   </div>
   <section class="pv-search-area" aria-label="X-Ray research">
   <div id="hero" class="hero">
-    <h1>Know what you own.</h1>
-    <p>Start with a ticker. Read its fundamentals, compare it with another asset, and review the evidence behind a thesis.</p>
+    <h1>See what holds up.</h1>
+    <p>Look up a ticker to see its business, financials and filings. Compare two assets side by side before forming a thesis.</p>
   </div>
 
   <aside class="pv-examples" aria-label="Example searches">
