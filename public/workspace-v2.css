@@ -35,7 +35,7 @@
 .pv-empty-desk{padding:19px;border:1px solid var(--border);background:var(--surface);border-radius:12px;margin-bottom:14px}
 .pv-empty-desk p{color:var(--text2);margin:5px 0 10px}
 #tab-dashboard .dd-deck{grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr)}
-#tab-dashboard .dd-gauge-wrap,#tab-dashboard .dd-kpi:last-child{display:none}
+
 #tab-dashboard .dd-l{gap:10px;min-height:0}
 #tab-dashboard .dd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 #tab-dashboard .dd-val-big{min-height:1em}
@@ -76,6 +76,36 @@
  .pv-desk-mobile.pv-actions{display:flex;margin:8px 0}
 }
 #tab-dashboard .dd-two{grid-template-columns:minmax(0,1fr)}
-#tab-dashboard .dd-two>.dd-card:first-child{display:none}
+
 
 #main-tabs .pv-research-current{color:var(--green)}
+
+#tab-dashboard .dd-deck{gap:clamp(16px,3vw,32px);grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr);align-items:stretch}
+#tab-dashboard .dd-l{min-height:320px;padding:clamp(18px,3vw,34px);background:radial-gradient(ellipse at 50% 55%,var(--green-dim),transparent 70%),var(--surface)}
+#tab-dashboard .dd-gauge-wrap{min-height:220px}
+#tab-dashboard .dd-gauge-wrap svg{width:218px;height:218px}
+#tab-dashboard .dd-r{gap:12px}
+.pv-today-attention{padding:14px 1px}
+.pv-today-attention h2{font:750 1.26rem var(--sans);color:var(--text);margin:0 0 8px}
+.pv-today-signal{min-height:46px;display:grid;grid-template-columns:minmax(62px,.25fr) minmax(0,1fr);gap:8px;align-items:center;text-align:left;width:100%;padding:7px 9px;border:0;border-top:1px solid var(--border);background:transparent;color:var(--text2);font:500 .9rem/1.4 var(--ui);cursor:pointer;overflow-wrap:anywhere}
+.pv-today-signal b{color:var(--green);font-family:var(--mono)}
+.pv-today-signal:hover{background:var(--surface2)}
+.pv-dashboard-breakdown{margin-top:16px;border-top:1px solid var(--border)}
+.pv-dashboard-breakdown>summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--text2);font:650 .925rem var(--ui)}
+.pv-dashboard-breakdown .dd-card{margin-bottom:10px}
+#pv-portfolio-modes button[aria-pressed=true]{color:var(--green);border-color:var(--green);background:var(--tab-active-bg)}
+#tab-portfolio .pv-desk{grid-template-columns:minmax(180px,.55fr) minmax(0,1.6fr);margin-top:13px}
+#tab-portfolio .pv-desk-queue{max-height:605px;overflow:auto;border-right:1px solid var(--border)}
+#tab-portfolio .pv-desk-review{border-left:0;min-height:350px;padding:clamp(18px,3vw,36px)}
+.pv-review-picker{display:none}
+.pv-review-quote{color:var(--text2);font:600 .875rem/1.5 var(--ui);margin:9px 0 14px}
+@media(max-width:720px){
+ #tab-dashboard .dd-deck{grid-template-columns:minmax(0,1fr)}
+ #tab-dashboard .dd-l{min-height:0;padding:16px}
+ #tab-dashboard .dd-gauge-wrap{min-height:175px;margin:4px 0}
+ #tab-dashboard .dd-gauge-wrap svg{width:175px;height:175px}
+ #tab-portfolio .pv-desk-review{order:0;padding:15px;min-height:0}
+ #tab-portfolio .pv-desk-queue{display:none}
+ .pv-review-picker{display:grid;color:var(--text2);font:650 .875rem var(--ui);gap:5px;padding:13px 15px;border-bottom:1px solid var(--border)}
+ .pv-review-picker select{width:100%;min-width:0;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:6px;background:var(--input-bg);color:var(--text);font:500 1rem var(--ui)}
+}

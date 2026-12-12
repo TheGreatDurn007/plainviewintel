@@ -1241,8 +1241,15 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 <main class="pv-content" id="pv-content" tabindex="-1">
 
 <!-- ===== PORTFOLIO ===== -->
-<div class="section" id="tab-portfolio"><nav class="pv-sectionnav pv-actions" aria-label="Portfolio tools"><button type="button" class="pv-current" aria-current="page" onclick="goTab('portfolio')">Holdings</button><button type="button" onclick="goTab('watchlist')">Watchlist</button></nav>
+<div class="section" id="tab-portfolio">
   <header class="pv-heading"><div><h1>Portfolio</h1></div><div class="pv-actions"><button type="button" class="pv-primary" onclick="openModal('position')">Add position</button></div></header>
+  <nav class="pv-sectionnav pv-actions" id="pv-portfolio-modes" aria-label="Portfolio tools">
+    <button type="button" data-portfolio-mode="review" aria-pressed="true" onclick="setPortfolioMode('review')">Review positions</button>
+    <button type="button" data-portfolio-mode="holdings" aria-pressed="false" onclick="setPortfolioMode('holdings')">Holdings</button>
+    <button type="button" onclick="goTab('watchlist')">Watchlist</button>
+  </nav>
+  <section id="pv-today-desk" aria-label="Position review"></section>
+  <div id="pv-holdings-browser" hidden>
   <div class="sbar">
     <div class="sc g" id="sc-win-card" onclick="setPortfolioFilter('winners')" title="Show only winners"><div class="sc-val" id="s-win"></div><div class="sc-lbl">Winners</div></div>
     <div class="sc r" id="sc-lose-card" onclick="setPortfolioFilter('losers')" title="Show only losers"><div class="sc-val" id="s-lose"></div><div class="sc-lbl">Losers</div></div>
@@ -1283,6 +1290,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <div id="catalyst-alerts" style="display:none"></div>
   <div id="earnings-grid" style="display:none"></div>
   <div id="cat-tl" style="display:none"></div>
+  </div>
 </div>
 
 <!-- ===== WATCHLIST ===== -->
@@ -2090,19 +2098,16 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ===== DASHBOARD (merged with Review) ===== -->
 <div class="section active" id="tab-dashboard">
-  <header class="pv-heading"><div><h1>What changed since your last review?</h1><p>Review your holdings, inspect thesis evidence and check upcoming events.</p></div><div class="pv-actions"><button type="button" onclick="goTab('decide')">Open Decide</button><button type="button" class="pv-primary" onclick="goTab('xray')">Research a ticker</button></div></header>
-
-  <section id="pv-today-desk" aria-label="Today review workspace"><div class="pv-skel-card pv-skel"></div></section>
-  <!-- PROFILE PROMPT CARD (populated by renderDashboardProfile) -->
-  <div id="profile-prompt-card"></div>
+  <header class="pv-heading"><div><h1>Today</h1></div><div class="pv-actions"><button type="button" onclick="goTab('xray')">Research a ticker</button></div></header>
 
   <!-- MAIN DASHBOARD CONTENT -->
   <div id="dashboard-main">
     <!-- Overnight market pulse — index futures (free, ~24h via Yahoo). Shows ONLY when the regular US
          session is closed (evenings/overnight/weekends), so you can read which way Monday's pointing. -->
-    <div id="overnight-pulse" style="display:none"></div>
     <!-- NEXUS COCKPIT HERO — glanceable command brief at the top (greeting + KPIs + attention + upcoming) -->
     <div id="dashboard-hero"><div style="padding:18px"><div class="pv-skel-line pv-skel med"></div><div class="pv-skel-grid"><div class="pv-skel-cell pv-skel"></div><div class="pv-skel-cell pv-skel"></div><div class="pv-skel-cell pv-skel"></div><div class="pv-skel-cell pv-skel"></div></div></div></div>
+    <div id="overnight-pulse" style="display:none"></div>
+    <div id="profile-prompt-card"></div>
 
     <!-- The cockpit hero above is now the command center: greeting + KPIs + progress (your bar/gradient)
          + the three de-duplicated decision zones (Act Now / Opportunities / Upcoming). The old Weekly
@@ -4210,6 +4215,8 @@ function positionCardResearch(p, showVerdict = true) {
 }
 
 function renderPositions() {
+  if (window._currentTab === 'portfolio' && pvPortfolioMode === 'review'
+      && !document.getElementById('pv-today-desk').contains(document.activeElement)) renderPortfolioReview();
   const grid = document.getElementById('pos-grid');
   const _seg = document.getElementById('pf-view-seg');
   if (_seg) _seg.querySelectorAll('.pf-vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === (appSettings.portfolioView || 'quick')));
@@ -4587,6 +4594,7 @@ function renderPositions() {
 }
 
 function setPortfolioFilter(filter) {
+  if (pvPortfolioMode !== 'holdings') setPortfolioMode('holdings');
   // Toggle catalyst off if already active
   if (filter === 'catalysts' && posFilter === 'catalysts') filter = 'all';
   posFilter = filter;
@@ -7796,27 +7804,44 @@ function renderCountdowns() {
 // No AI in the ranking — facts rank facts (evidence hierarchy). Returns the single top reason per ticker.
 
 let pvReviewTicker = '';
+let pvPortfolioMode = 'review';
+function setPortfolioMode(mode) {
+  pvPortfolioMode = mode === 'holdings' ? 'holdings' : 'review';
+  const reviewing = pvPortfolioMode === 'review';
+  document.getElementById('pv-today-desk').hidden = !reviewing;
+  document.getElementById('pv-holdings-browser').hidden = reviewing;
+  document.querySelectorAll('[data-portfolio-mode]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.portfolioMode === pvPortfolioMode));
+  });
+  if (reviewing) renderPortfolioReview();
+}
+function openPortfolioReview(ticker) {
+  const symbol = workspaceTicker(ticker);
+  if (symbol) openTickerWorkspace('portfolio', symbol);
+  else { goTab('portfolio'); setPortfolioMode('review'); }
+  document.getElementById('pv-position-review-heading')?.focus({ preventScroll: true });
+}
 function pvChooseReview(ticker) {
   pvReviewTicker = workspaceTicker(ticker);
-  renderTodayDesk();
+  renderPortfolioReview();
   document.querySelector('.pv-review-option[aria-pressed=true]')?.focus({ preventScroll:true });
 }
 function pvReviewDate(value) {
   const date = value ? new Date(value) : null;
   return date && Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined, { month:'short', day:'numeric' }) : '';
 }
-function renderTodayDesk(ranked = rankAttention()) {
+function renderPortfolioReview(ranked = rankAttention()) {
   const host = document.getElementById('pv-today-desk');
-  if (!host) return;
+  if (!host || host.hidden) return;
   const holdings = positions.filter(p => workspaceTicker(p.id));
   if (!holdings.length) {
-    host.innerHTML = '<div class="pv-empty-desk"><h2>Start with your first holding</h2><p>Add the reason you own it so Today can surface evidence worth a review.</p><div class="pv-actions"><button class="pv-primary" type="button" onclick="openModal(\'position\')">Add position</button><button type="button" onclick="goTab(\'xray\')">Research a ticker</button></div></div>';
+    host.innerHTML = '<div class="pv-empty-desk"><h2>Start with your first holding</h2><p>Add the reason you own it to review each holding against the evidence.</p><div class="pv-actions"><button class="pv-primary" type="button" onclick="openModal(\'position\')">Add position</button><button type="button" onclick="goTab(\'xray\')">Research a ticker</button></div></div>';
     return;
   }
   const byTicker = new Map(holdings.map(p => [p.id, p]));
   const rankByTicker = new Map(ranked.map(entry => [entry.ticker, entry]));
   const ordered = [...new Set([...ranked.map(entry => entry.ticker).filter(t => byTicker.has(t)), ...byTicker.keys()])];
-  const visible = ordered.slice(0, 8);
+  const visible = ordered;
   if (!visible.includes(pvReviewTicker)) pvReviewTicker = visible[0];
   const ticker = pvReviewTicker;
   const position = byTicker.get(ticker);
@@ -7824,10 +7849,16 @@ function renderTodayDesk(ranked = rankAttention()) {
   const row = rankByTicker.get(ticker);
   const meta = cached?.status ? thesisStatusMeta(cached.status) : null;
   const headline = row ? row.reason.charAt(0).toUpperCase() + row.reason.slice(1) : 'Review the thesis';
+  let lastDecision;
+  try { lastDecision = readJournalDecisions().find(decision => decision.ticker === ticker); } catch (_) {}
+  const quote = renderPriceCellHtml(position, position.currency);
+  const lastNote = lastDecision
+    ? '<details class="pv-review-note"' + _detailsOpenAttr(ticker + ':review-decision') + '><summary>Last journal decision</summary><p>'
+      + escapeHtml(lastDecision.reason) + '</p></details>' : '';
   const note = cached?.scorecard?.criticalUnknown || cached?.summary || '';
   const supports = (cached?.points || []).filter(x => /support/i.test(x?.effect ?? '') && x?.evidence).slice(0, 2);
   const challenges = (cached?.points || []).filter(x => /weaken|contradict/i.test(x?.effect ?? '') && x?.evidence).slice(0, 2);
-  const notes = (label, items) => items.length ? '<details class="pv-review-note"><summary>' + label + '</summary>'
+  const notes = (label, items) => items.length ? '<details class="pv-review-note"' + _detailsOpenAttr(ticker + ':review:' + label) + '><summary>' + label + '</summary>'
     + items.map(x => '<p>' + escapeHtml(stripMd(x.evidence)) + '</p>').join('') + '</details>' : '';
   const dateItems = [
     ['Thesis saved', pvReviewDate(position._thesisDate)],
@@ -7847,17 +7878,25 @@ function renderTodayDesk(ranked = rankAttention()) {
     + escapeHtml(rankByTicker.get(t)?.reason || byTicker.get(t).name || 'Held position') + '</span></button>').join('');
   const sheet = document.getElementById('pv-today-evidence-body');
   if (sheet && !document.getElementById('pv-today-evidence').open) sheet.innerHTML = evidence;
-  host.innerHTML = '<div class="pv-desk"><aside class="pv-desk-queue"><h2>Review queue</h2>' + queue + (ordered.length > visible.length ? '<div class="pv-actions"><button type="button" onclick="goTab(\'portfolio\')">View all holdings</button></div>' : '') + '</aside>'
+  const chooser = '<label class="pv-review-picker">Select a holding<select data-review-select>'
+    + visible.map(t => '<option value="' + escapeHtml(t) + '"' + (t === ticker ? ' selected' : '') + '>' + escapeHtml(t + ' · ' + (byTicker.get(t).name || t)) + '</option>').join('') + '</select></label>';
+  host.innerHTML = '<div class="pv-desk">' + chooser + '<aside class="pv-desk-queue"><h2>Holdings to review</h2>' + queue + '</aside>'
     + '<section class="pv-desk-review"><div class="pv-desk-kicker">' + escapeHtml(ticker + ' · ' + (position.name || 'Position')) + '</div>'
     + (meta ? '<div class="pv-review-state" style="color:' + meta.c + '">' + escapeHtml(meta.label) + '</div>' : '')
-    + '<h2 class="pv-desk-lead">' + escapeHtml(headline) + '</h2>'
-    + (position.thesis ? '<details class="pv-review-note"><summary>Saved thesis</summary><p>' + escapeHtml(position.thesis) + '</p></details>' : '')
-    + timeline
-    + '<div class="pv-desk-mobile pv-actions"><button type="button" data-open-today-evidence>Review thesis evidence</button></div>'
+    + '<h2 class="pv-desk-lead" id="pv-position-review-heading" tabindex="-1">' + escapeHtml(headline) + '</h2>' + '<div class="pv-review-quote">Price<div class="priv-amt">' + quote + '</div></div>'
+    + (position.thesis ? '<details class="pv-review-note"' + _detailsOpenAttr(ticker + ':review-thesis') + '><summary>Saved thesis</summary><p>' + escapeHtml(position.thesis) + '</p></details>' : '')
+    + timeline + lastNote
+    + '<div class="pv-actions"><button type="button" data-open-today-evidence>Inspect thesis evidence</button></div>'
     + '<div class="pv-actions"><button type="button" class="pv-primary" onclick="goDecide(pvReviewTicker)">Open in Decide</button>'
     + (typeof openJournalDecision === 'function' ? '<button type="button" onclick="openJournalDecision(pvReviewTicker)">Record decision</button>' : '<button type="button" onclick="goTab(\'exits\')">Open Journal</button>')
-    + '</div></section><aside class="pv-desk-evidence">' + evidence + '</aside></div>';
+    + '</div></section></div>';
 }
+document.getElementById('pv-today-desk').addEventListener('change', event => {
+  if (!event.target.matches('[data-review-select]')) return;
+  pvReviewTicker = workspaceTicker(event.target.value);
+  renderPortfolioReview();
+  document.querySelector('[data-review-select]')?.focus({ preventScroll: true });
+});
 document.getElementById('pv-today-desk').addEventListener('click', event => {
   const option = event.target.closest('[data-review-ticker]');
   if (option) pvChooseReview(option.dataset.reviewTicker);
@@ -7944,6 +7983,7 @@ function openTickerWorkspace(tab, value) {
 }
 function hydrateTickerWorkspace(tab, ticker) {
   if (tab === 'xray') loadWorkspaceXray(ticker);
+  if (tab === 'portfolio') { pvReviewTicker = ticker; setPortfolioMode('review'); }
   if (tab === 'decide') {
     const input = document.getElementById('d-ticker');
     const current = workspaceTicker(input.value);
@@ -8186,6 +8226,13 @@ function renderOvernightPulse(){
 }
 function refreshOvernightPulse(){ fetchOvernightMarket().then(renderOvernightPulse).catch(function(){}); }
 
+document.getElementById('dashboard-hero').addEventListener('click', event => {
+  const button = event.target.closest('[data-open-portfolio-review]');
+  if (button) openPortfolioReview(button.dataset.openPortfolioReview);
+});
+document.getElementById('dashboard-hero').addEventListener('toggle', event => {
+  if (event.target.matches('.pv-dashboard-breakdown') && event.target.open) _hydrateCapitalScores();
+}, true);
 function renderDashboardHero() {
   const el = document.getElementById('dashboard-hero');
   if (!el) return;
@@ -8234,15 +8281,10 @@ function renderDashboardHero() {
 
   // Ranking Engine → one ranked "Needs attention" list (replaces the old scattered Act Now zone).
   const tierColor = { red: 'var(--red)', amber: 'var(--gold,#e0a500)', info: 'var(--blue)', green: 'var(--green)', gray: 'var(--text3)' };
-  const ranked = rankAttention();
-  renderTodayDesk(ranked);
-  const attn = ranked.slice(0, 6);
+  const held = new Set(positions.map(position => position.id));
+  const attn = rankAttention().filter(entry => held.has(entry.ticker)).slice(0, 3);
   const attnHtml = attn.length
-    ? attn.map((a, i) => {
-        const click = /^[A-Z0-9.\-]{1,12}$/.test(a.ticker || '');
-        return `<div class="dash-zone-item attn-row${click ? '' : ' attn-static'}" style="border-left:2px solid ${tierColor[a.tier] || 'var(--text3)'}"${click ? ` onclick="attentionDrill('${a.ticker}')"` : ''}><span class="attn-rank" style="color:var(--text3);font-size:11px;width:10px">${i + 1}</span><div style="flex:1;min-width:0"><div><b>${escapeHtml(a.ticker)}</b> <span style="color:var(--text2)">— ${escapeHtml(a.reason)}</span></div>${a.sub ? `<div style="font-size:10px;color:var(--text3)">${escapeHtml(a.sub)}</div>` : ''}</div>${click ? '<span class="attn-go">›</span>' : ''}</div>`;
-      }).join('')
-    : '<div class="dash-zone-item"><span class="dash-zone-empty">Nothing needs a decision right now.</span></div>';
+    ? attn.map(entry => `<button type="button" class="pv-today-signal" data-open-portfolio-review="${escapeHtml(entry.ticker)}"><b>${escapeHtml(entry.ticker)}</b><span>${escapeHtml(entry.reason)}</span></button>`).join('')    : '<div class="dash-zone-item"><span class="dash-zone-empty">Nothing needs a decision right now.</span></div>';
 
   const pulse = nx && nx.pulse;
   const _dpv = window.__pv || { tier:'free', gating:false };
@@ -8339,24 +8381,20 @@ function renderDashboardHero() {
   const progWidthStart = (!priced || igniteNow) ? '0' : pct.toFixed(1) + '%';
   const progSub = !priced ? '' : `${pct.toFixed(1)}% of goal · ${remainStr} remaining`;
 
+  const breakdownOpen = el.querySelector('.pv-dashboard-breakdown')?.open || false;
   el.innerHTML = `
-    <div class="dd-two">
-      <div class="dd-card dd-panel"><div class="dd-panel-h">Needs attention <span style="font-size:11px;color:var(--text3);font-weight:400">ranked by NEXUS</span></div>${attnHtml}</div>
-      <div class="dd-card dd-panel"><div class="dd-panel-h">Upcoming catalysts</div>${timelineHtml}</div>
-    </div>
     <div class="dd-deck">
       <div class="dd-card dd-l">
         <div class="dd-greet">${greet}</div>
         <div class="dd-greet-sub">${dateStr} · ${positions.length} position${positions.length === 1 ? '' : 's'}</div>
-        ${pulseLine}
-        <div class="dd-gauge-wrap">
+        <div class="dd-gauge-wrap" role="img" aria-label="${priced ? pct.toFixed(0) + '% of portfolio goal' : 'Portfolio progress unavailable'}">
           <svg width="200" height="200" viewBox="0 0 210 210" aria-hidden="true">
             <circle cx="105" cy="105" r="88" fill="none" stroke="#1a1d23" stroke-width="14"></circle>
             <circle class="dd-gauge" cx="105" cy="105" r="88" fill="none" stroke="${gColor}" stroke-width="14" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="${gaugeOffStart}" data-off="${gOff}" transform="rotate(-90 105 105)" style="transition:stroke-dashoffset 1.4s cubic-bezier(.16,.84,.3,1);filter:drop-shadow(0 0 6px ${gGlow})"></circle>
           </svg>
           <div class="dd-gauge-cap">
-            <div class="dd-gauge-pct">${pctHtml}</div>
-            <div class="dd-gauge-lbl">to ${cs}${fmtK(goal)} goal</div>
+            <div class="dd-gauge-pct">${pctHtml || '—'}</div>
+            <div class="dd-gauge-lbl priv-amt">to ${cs}${fmtK(goal)} goal</div>
           </div>
         </div>
         ${mission ? `<div class="dd-mpill" style="border-color:${pillSet[0]};background:${pillSet[1]};color:${pillSet[2]}"><span style="width:8px;height:8px;border-radius:50%;background:${gColor};box-shadow:0 0 8px 2px ${gGlow};flex:none"></span>${escapeHtml(mpillTxt)}</div>` : ''}
@@ -8366,19 +8404,17 @@ function renderDashboardHero() {
           <div><div class="dd-lbl">${totalsLabel}</div><div class="dd-val-big priv-amt">${valBig}</div><div class="small muted">${escapeHtml(quoteCoverageText(quoteCoverage))}</div></div>
           <div style="text-align:right"><div class="dd-lbl">Total P&L</div><div class="dd-val-big priv-amt" style="font-size:20px;color:${pl >= 0 ? 'var(--green)' : 'var(--red)'}">${plBig}</div></div>
         </div>
-        <div class="dd-kpis">
-          <div class="dd-kpi dd-kpi-click" title="View winners in Portfolio" onclick="goTab('portfolio');setPortfolioFilter('winners')"><div class="dd-kpi-l">Winners</div><div class="dd-kpi-v" style="color:var(--green)">${winners}</div></div>
-          <div class="dd-kpi dd-kpi-click" title="View losers in Portfolio" onclick="goTab('portfolio');setPortfolioFilter('losers')"><div class="dd-kpi-l">Losers</div><div class="dd-kpi-v" style="color:var(--red)">${losers}</div></div>
-          <div class="dd-kpi"><div class="dd-kpi-l">Progress</div><div class="dd-kpi-v">${pctHtml}</div></div>
-        </div>
         <div class="dd-card dd-prog">
           <div class="dd-prog-head"><span>Progress to <span class="priv-amt">${cs}${goal.toLocaleString('en')} ${goalCcy}</span></span><span class="priv-amt" style="color:var(--text3)">${progAmt}</span></div>
           <div class="dash-prog-bar"><div class="dash-prog-fill" data-pct="${pct.toFixed(1)}" style="width:${progWidthStart}"></div></div>
           <div class="dd-prog-sub priv-amt">${progSub}</div>
         </div>
-        <div class="dd-card dd-panel" id="dd-review" style="flex:1"></div>
+        <section class="pv-today-attention" aria-label="What needs your attention"><h2>What needs your attention</h2>${attnHtml}</section>
       </div>
     </div>
+    <details class="pv-dashboard-breakdown"${breakdownOpen ? ' open' : ''}><summary>Portfolio breakdown and upcoming catalysts</summary>
+    <div class="dd-card dd-panel"><div class="dd-panel-h">Upcoming catalysts</div>${timelineHtml}</div>
+    ${pulseLine}
     ${heatmapTiles ? `<div class="dash-section-h">Portfolio map <span class="m">· ${hmRows.length} holding${hmRows.length === 1 ? '' : 's'} · sized by weight, colored by return · click to X-Ray</span></div><div class="dd-card dd-panel"><div class="dash-heatmap">${heatmapTiles}</div></div>` : ''}
     <div class="dash-section-h">Capital </div>
     <div class="dd-card dd-panel"><div class="dd-panel-h">Candidates for new capital <span style="font-size:11px;color:var(--text3);font-weight:400">ranked by Business · Argument · Setup</span></div>${capitalHtml}</div>
@@ -8390,12 +8426,12 @@ function renderDashboardHero() {
         <button data-seg="risk" onclick="setDashSeg('risk')">Risk</button>
       </div></div>
       <div id="dd-expo"></div>
-    </div>`;
+    </div><div class="dd-card dd-panel" id="dd-review"></div></details>`;
   // Exposure re-renders every tick (innerHTML wipes #dd-expo); only animate the bars on dashboard ENTRY.
   const _anim = _dashAnimate; _dashAnimate = false;
   renderDashExposure(window._dashExpoSeg || 'theme', _anim);
   renderDeckReview();
-  _hydrateCapitalScores(); // fill the Capital ranking's Business leg for the top deploy candidates
+  if (breakdownOpen) _hydrateCapitalScores();
   if (igniteNow) {
     _dashIgniteUntil = Date.now() + 1600; // protect the sweep from competing re-renders for its duration
     // Ignite: bar fills, gauge ring sweeps, and the numbers count up — fires when live data is ready
@@ -15468,9 +15504,9 @@ function setWorkspaceLayout(mode) {
   workspaceLayoutButton.setAttribute('aria-pressed', String(mode === 'sidebar'));
 }
 try {
-  setWorkspaceLayout(localStorage.getItem(workspaceLayoutKey) === 'top' ? 'top' : 'sidebar');
+  setWorkspaceLayout(localStorage.getItem(workspaceLayoutKey) === 'sidebar' ? 'sidebar' : 'top');
 } catch (_) {
-  setWorkspaceLayout('sidebar');
+  setWorkspaceLayout('top');
 }
 workspaceLayoutButton.addEventListener('click', () => {
   const mode = workspaceShell.dataset.workspaceLayout === 'top' ? 'sidebar' : 'top';
@@ -15528,6 +15564,7 @@ function showTab(name, btn, skipUrl) {
     else workspaceMore.focus();
   }
   try {
+  if (name === 'portfolio') setPortfolioMode(pvPortfolioMode);
   if (name === 'dashboard') { _dashAnimate = true; renderDashboardHero(); loadNexusMemory(); renderOvernightPulse(); refreshOvernightPulse(); }
   if (name === 'news') {
     renderNexusWatching();
@@ -15571,7 +15608,7 @@ const COACH = {
   xray:      { title: 'X-Ray', body: 'A fundamentals scan for any ticker — sector, revenue, cash, margins and SEC filings in one read. The 0-10 score measures business quality (not price direction). Compare two names head-to-head with the compare button, or snapshot a card to share.' },
   news:      { title: 'News', body: 'Live headlines and SEC filings for your portfolio and watchlist. Tap a ticker chip to focus on one company — its news and filings load together. Or search any ticker up top.' },
   intel:     { title: 'Intel', body: 'Your research radar. Surfaces unusual activity (real catalysts, early moves), names heating up, and red flags — scanned across screeners and curated universes. Below: signals on your own holdings. These are candidates for research, not buy recommendations.' },
-  dashboard: { title: 'Dashboard', body: 'Your daily command brief. The top shows what needs attention right now — weakening theses, buy-zone hits, upcoming catalysts. Below: your KPIs and progress toward your financial goal.' },
+  dashboard: { title: 'Dashboard', body: 'See your goal progress and the holdings worth reviewing. Open the breakdown for exposure and upcoming catalysts.' },
   exits:     { title: 'Journal', body: 'Your discipline ledger. NEXUS posts a daily brief here, and every trade action is logged with a reason. The buy-zone journal tracks when positions enter and exit your target range.' },
   sentiment: { title: 'Sentiment', body: 'What other traders are saying about your holdings. StockTwits sentiment, Reddit mentions, and social volume — all in one view. Use it as a contrarian signal, not as advice.' },
   settings:  { title: 'Settings', body: 'Your API keys, display preferences, subscription plan, and investor profile. Everything here is stored per account and syncs across devices.' },
