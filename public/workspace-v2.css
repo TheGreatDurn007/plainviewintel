@@ -109,3 +109,11 @@
  .pv-review-picker{display:grid;color:var(--text2);font:650 .875rem var(--ui);gap:5px;padding:13px 15px;border-bottom:1px solid var(--border)}
  .pv-review-picker select{width:100%;min-width:0;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:6px;background:var(--input-bg);color:var(--text);font:500 1rem var(--ui)}
 }
+
+@media(min-width:721px){
+ .app[data-workspace-layout=top]>.tabs-wrap{overflow:visible;z-index:40}
+ .app[data-workspace-layout=top] #main-tabs{position:relative}
+ .app[data-workspace-layout=top] #pv-more{display:inline-flex;align-items:center}
+ .app[data-workspace-layout=top] #pv-nav-extra{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:min(410px,85vw);padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 14px 30px #0004}
+ .app[data-workspace-layout=top] #pv-nav-extra.is-open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
