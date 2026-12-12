@@ -661,7 +661,7 @@ Return ONLY valid JSON, no markdown:
   // Enforce the 3-state distinction (UNKNOWN ≠ CONTRADICTS, price ≠ contradiction) deterministically.
   // Deterministic guards: (1) UNKNOWN/price ≠ contradiction; (2) the computed magnitude floor — a target the
   // professional estimates don't support can't be "supported", and the math is always a visible point.
-  const v = applyMagnitudeGuard(reconcileStatus(reconcilePoints(rawV, { thesis, price, target: _targetForMag })), mag);
+  const v = applyMagnitudeGuard(reconcileStatus(reconcilePoints(rawV, { thesis, price, target: structuredTarget })), mag);
 
   // Expose the extracted claims for testing/observability when the layer ran. Backend-only —
   // the UI ignores `_claims` (no chips in Phase 1).
@@ -709,7 +709,7 @@ Return ONLY valid JSON, no markdown:
       scorecard = buildScorecard(scored, opposing);
       if (v.logic) scorecard.logic = v.logic; // §2.2 Logic pillar — judged on the smart tier, rides the verdict call
       // §2.3 Magnitude — deterministic band over (computed annualized move) × (judged materiality). Plausibility only.
-      const _mg = buildMagnitude({ price, target: _targetForMag, thesis, materiality: v.materiality ?? null });
+      const _mg = buildMagnitude({ price, target: structuredTarget, thesis, materiality: v.materiality ?? null });
       if (_mg) scorecard.magnitude = _mg;
       // §5.1 Competing Explanation + discriminator — judged on the smart tier, rides the verdict call.
       if (v.competing && v.competing.explanation) scorecard.competing = v.competing;
