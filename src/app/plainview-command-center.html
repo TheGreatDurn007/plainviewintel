@@ -7878,7 +7878,7 @@ function renderPortfolioReview(ranked = rankAttention()) {
     + escapeHtml(rankByTicker.get(t)?.reason || byTicker.get(t).name || 'Held position') + '</span></button>').join('');
   const sheet = document.getElementById('pv-today-evidence-body');
   if (sheet && !document.getElementById('pv-today-evidence').open) sheet.innerHTML = evidence;
-  const chooser = '<label class="pv-review-picker">Select a holding<select data-review-select>'
+  const chooser = '<label class="pv-review-picker">Select a holding<select data-review-select aria-label="Select a holding">'
     + visible.map(t => '<option value="' + escapeHtml(t) + '"' + (t === ticker ? ' selected' : '') + '>' + escapeHtml(t + ' · ' + (byTicker.get(t).name || t)) + '</option>').join('') + '</select></label>';
   host.innerHTML = '<div class="pv-desk">' + chooser + '<aside class="pv-desk-queue"><h2>Holdings to review</h2>' + queue + '</aside>'
     + '<section class="pv-desk-review"><div class="pv-desk-kicker">' + escapeHtml(ticker + ' · ' + (position.name || 'Position')) + '</div>'
