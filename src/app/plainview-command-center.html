@@ -187,7 +187,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .mkt-badge{display:inline-flex;align-items:center;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:4px;vertical-align:middle;line-height:1.3;margin-left:3px;}
 .mkt-badge.pre{background:#ffd60020;color:#ffd600;border:1px solid #ffd60050;}
 .mkt-badge.post{background:#2979ff20;color:#2979ff;border:1px solid #2979ff50;}
-.mkt-badge.closed{background:#3d516620;color:#7a8fa0;border:1px solid #3d516650;}
+.mkt-badge.closed{background:#3d516620;color:var(--text2);border:1px solid #3d516650;}
+.mkt-badge.recent{background:var(--green-dim);color:var(--green);border:1px solid var(--border);}
 .price-ext{font-size:10px;color:var(--text3);font-family:var(--mono);line-height:1.5;white-space:nowrap;}
 .price-main-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .price-cell{display:flex;flex-direction:column;gap:1px;}
@@ -1182,6 +1183,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   .pv-position-actions .ca-btn{min-height:42px}
 }
 </style>
+<link rel="stylesheet" href="/workspace-v2.css">
 </head>
 <body>
 <a class="pv-skip" href="#pv-content">Skip to workspace content</a>
@@ -1195,6 +1197,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="lmark"><span>P</span></div>
     <div><div class="ltxt">Plainview</div><div class="lsub">Command Center</div></div>
   </div>
+  <form class="pv-search pv-actions" id="pv-workspace-search" role="search"><label for="pv-workspace-ticker">Ticker search</label><input id="pv-workspace-ticker" placeholder="Find a ticker" autocomplete="off" maxlength="24" required><button type="submit">X-Ray</button></form>
   <!-- Mobile-only compact action bar (hidden on desktop via CSS) -->
   <div class="hdr-mobile-bar">
     <button class="refresh-btn priv-toggle" onclick="togglePrivacy()" title="Hide dollar amounts for screenshots" style="padding:5px 10px">Hide $</button>
@@ -1218,27 +1221,27 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 <nav class="tabs-wrap" id="pv-workspace-nav" aria-label="Workspace">
   <p class="pv-sidebar-heading" aria-hidden="true">Workspace</p>
   <div class="tabs" id="main-tabs">
-    <button type="button" aria-controls="tab-dashboard" class="tab" onclick="showTab('dashboard',this)">Dashboard</button>
-    <button type="button" aria-controls="tab-portfolio" aria-current="page" class="tab active" onclick="showTab('portfolio',this)">Portfolio</button>
-    <button type="button" aria-controls="tab-watchlist" class="tab" onclick="showTab('watchlist',this)">Watchlist</button>
-    <button type="button" aria-controls="tab-xray" class="tab" onclick="showTab('xray',this)">X-Ray</button>
-    <button type="button" aria-controls="tab-decide" class="tab" onclick="showTab('decide',this)">Decide</button>
-    <button id="pv-more" type="button" aria-expanded="false" aria-controls="pv-nav-extra">More</button>
-    <div id="pv-nav-extra" class="pv-nav-extra">
-      <button type="button" aria-controls="tab-intel" class="tab" onclick="showTab('intel',this)">Intel</button>
-      <button type="button" aria-controls="tab-news" class="tab" onclick="showTab('news',this)">News</button>
-      <button type="button" aria-controls="tab-sentiment" class="tab" onclick="showTab('sentiment',this)">Sentiment</button>
-      <button type="button" aria-controls="tab-exits" class="tab" onclick="showTab('exits',this)">Journal</button>
-      <button type="button" aria-controls="tab-settings" class="tab" onclick="showTab('settings',this)">Settings</button>
-      <button type="button" aria-controls="tab-pricing" class="tab" onclick="showTab('pricing',this)">Pricing</button>
-      <button type="button" aria-controls="tab-admin" class="tab" id="tab-btn-admin" style="display:none;border-color:var(--green);color:var(--green)" onclick="showTab('admin',this)">⚙ Admin</button>
-    </div>
+<button type="button" aria-controls="tab-dashboard" aria-current="page" class="tab active" onclick="showTab('dashboard',this)">Today</button>
+<button type="button" aria-controls="tab-portfolio" class="tab" onclick="showTab('portfolio',this)">Portfolio</button>
+<button type="button" aria-controls="tab-intel" class="tab" onclick="showTab('intel',this)">Research</button>
+<button type="button" aria-controls="tab-exits" class="tab" onclick="showTab('exits',this)">Journal</button>
+<button id="pv-more" type="button" aria-expanded="false" aria-controls="pv-nav-extra">More</button>
+<div id="pv-nav-extra" class="pv-nav-extra">
+<button type="button" aria-controls="tab-watchlist" class="tab" onclick="showTab('watchlist',this)">Watchlist</button>
+<button type="button" aria-controls="tab-xray" class="tab" onclick="showTab('xray',this)">X-Ray</button>
+<button type="button" aria-controls="tab-decide" class="tab" onclick="showTab('decide',this)">Decide</button>
+<button type="button" aria-controls="tab-news" class="tab" onclick="showTab('news',this)">News</button>
+<button type="button" aria-controls="tab-sentiment" class="tab" onclick="showTab('sentiment',this)">Sentiment</button>
+<button type="button" aria-controls="tab-settings" class="tab" onclick="showTab('settings',this)">Settings</button>
+<button type="button" aria-controls="tab-pricing" class="tab" onclick="showTab('pricing',this)">Pricing</button>
+<button type="button" aria-controls="tab-admin" class="tab" id="tab-btn-admin" style="display:none;border-color:var(--green);color:var(--green)" onclick="showTab('admin',this)">⚙ Admin</button>
+</div>
   </div>
 </nav>
 <main class="pv-content" id="pv-content" tabindex="-1">
 
 <!-- ===== PORTFOLIO ===== -->
-<div class="section active" id="tab-portfolio">
+<div class="section" id="tab-portfolio"><nav class="pv-sectionnav pv-actions" aria-label="Portfolio tools"><button type="button" class="pv-current" aria-current="page" onclick="goTab('portfolio')">Holdings</button><button type="button" onclick="goTab('watchlist')">Watchlist</button></nav>
   <header class="pv-heading"><div><h1>Portfolio</h1></div><div class="pv-actions"><button type="button" class="pv-primary" onclick="openModal('position')">Add position</button></div></header>
   <div class="sbar">
     <div class="sc g" id="sc-win-card" onclick="setPortfolioFilter('winners')" title="Show only winners"><div class="sc-val" id="s-win"></div><div class="sc-lbl">Winners</div></div>
@@ -1283,7 +1286,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- ===== WATCHLIST ===== -->
-<div class="section" id="tab-watchlist">
+<div class="section" id="tab-watchlist"><nav class="pv-sectionnav pv-actions" aria-label="Portfolio tools"><button type="button" onclick="goTab('portfolio')">Holdings</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('watchlist')">Watchlist</button></nav>
   <header class="pv-heading"><div><h1>Watchlist</h1></div><div class="pv-actions"><button type="button" class="pv-primary" onclick="openModal('watch')">Add to watchlist</button></div></header>
   <div class="sh" style="flex-direction:row-reverse;">
     <span class="sh-title">Entry targets</span>
@@ -1301,7 +1304,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 
 <!-- ===== POSITION SIZING ===== -->
-<div class="section" id="tab-intel">
+<div class="section" id="tab-intel"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" class="pv-current" aria-current="page" onclick="goTab('intel')">Intel</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
   <header class="pv-heading"><div><h1>Intel</h1><p>Research candidates and review the signals behind your holdings.</p></div></header>
   <div class="pv-jumps" role="group" aria-label="Intel sections"><button type="button" onclick="focusWorkspaceSection('isec-gems')">Research radar</button><button type="button" onclick="focusWorkspaceSection('isec-cards')">Holdings deep dive</button></div>
   <style>
@@ -1630,7 +1633,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- ===== SENTIMENT ===== -->
-<div class="section" id="tab-sentiment">
+<div class="section" id="tab-sentiment"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Intel</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('sentiment')">Social</button></nav>
   <header class="pv-heading"><div><h1>Sentiment</h1></div></header>
   <style>
     .sent-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;background:var(--surface2);border-radius:8px;}
@@ -1710,15 +1713,54 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- ===== COMPANY X-RAY ===== -->
-<div class="section" id="tab-xray">
+<div class="section" id="tab-xray"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Intel</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
   <iframe id="xray-frame" title="X-Ray" scrolling="no" style="width:100%;border:0;display:block;min-height:640px;background:transparent;overflow:hidden;" loading="lazy"></iframe>
 </div>
 
 <!-- ===== JOURNAL (NEXUS home) ===== -->
 <div class="section" id="tab-exits">
-  <header class="pv-heading"><div><h1>Journal</h1></div></header>
-  <div class="pv-jumps" role="group" aria-label="Journal sections"><button type="button" onclick="focusWorkspaceSection('nexus-brief')">Thesis history</button><button type="button" onclick="focusWorkspaceSection('exit-grid')">Trade log and exit rules</button></div>
+  <header class="pv-heading"><div><h1>Journal</h1><p>Record your decisions and the next event you will review.</p></div><button class="pv-primary" type="button" onclick="openJournalDecision()">Record decision</button></header>
+  <div class="pv-jumps" role="group" aria-label="Journal sections"><button type="button" onclick="focusWorkspaceSection('journal-decisions')">Decisions &amp; checkpoints</button><button type="button" onclick="focusWorkspaceSection('nexus-brief')">Thesis history</button><button type="button" onclick="focusWorkspaceSection('exit-grid')">Trade log and exit rules</button></div>
+  <section id="journal-decisions" class="pv-journal" aria-labelledby="journal-heading" tabindex="-1">
+    <div class="pv-journal-head"><div><h2 id="journal-heading">Decisions &amp; checkpoints</h2><p>Decision notes are saved in this browser for your signed-in account.</p></div></div>
+    <form id="journal-decision-form" onsubmit="recordJournalDecision(event)" hidden>
+      <div class="pv-journal-fields">
+        <label>Ticker<select id="journal-ticker" name="ticker" required></select></label>
+        <label>Decision<select name="decision" required><option value="wait">Wait for an update</option><option value="hold">Hold</option><option value="trim">Plan a trim</option><option value="add">Plan an add</option><option value="exit">Plan an exit</option></select></label>
+        <label>Next review date <span>(optional)</span><input id="journal-checkpoint" type="date" name="checkpoint"></label>
+        <label class="pv-journal-reason">Why? <textarea name="reason" placeholder="What changed, and what would change your mind?" maxlength="600" rows="3" required></textarea></label>
+      </div>
+      <div class="pv-journal-actions"><button class="pv-primary" type="submit">Save decision</button><button class="sh-btn" type="button" onclick="closeJournalDecision()">Close form</button></div>
+    </form>
+    <p id="journal-save-status" class="pv-journal-status" role="status"></p>
+    <div id="journal-decisions-list"></div>
+  </section>
   <style>
+
+    .pv-journal{max-width:780px;margin:18px auto 0;padding:clamp(13px,3vw,21px);border:1px solid var(--border);border-radius:14px;background:var(--surface);font-family:var(--ui);scroll-margin-top:76px}
+    .pv-journal h2,.pv-journal h3{margin:0;color:var(--text);font-family:var(--sans);line-height:1.25}
+    .pv-journal h2{font-size:clamp(18px,3vw,24px)}
+    .pv-journal h3{font-size:15px}
+    .pv-journal p,.pv-journal-meta{margin:5px 0;color:var(--text2);font-size:13px;line-height:1.5}
+    .pv-journal form{margin-top:15px;padding-top:14px;border-top:1px solid var(--border)}
+    .pv-journal-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .pv-journal-fields label{min-width:0;display:grid;gap:4px;font-size:12px;font-weight:650;color:var(--text2)}
+    .pv-journal-fields label span{display:inline;font-size:11px;font-weight:400}
+    .pv-journal-fields input,.pv-journal-fields textarea,.pv-journal-fields select{width:100%;min-width:0;min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);padding:8px;font:inherit}
+    .pv-journal-fields textarea{resize:vertical}
+    .pv-journal-reason{grid-column:1/-1}
+    .pv-journal-actions,.pv-journal-entry-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    .pv-journal-actions{justify-content:flex-start;margin-top:9px}
+    .pv-journal button{min-height:44px}
+    .pv-journal .pv-journal-status:empty{display:none}
+    .pv-journal-status:not(:empty){border-left:2px solid var(--green);padding-left:8px}
+    .pv-journal-entry{margin-top:10px;padding:10px 0 0 11px;border-top:1px solid var(--border);border-left:2px solid var(--border)}
+    .pv-journal-entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+    .pv-journal-entry .pv-journal-due{color:var(--yellow,var(--text))}
+    .pv-journal-entry-top button{flex:none}
+    .pv-journal-entry-top h3{overflow-wrap:anywhere}
+    .priv-mode .pv-journal-private{display:none}
+    @media(max-width:540px){.pv-journal-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-journal-fields label:nth-child(3){grid-column:1/-1}}
     #nexus-brief{max-width:780px;margin:18px auto 0;}
     #nexus-brief .nb-hero{font-family:var(--sans);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;}
     #nexus-brief .nb-date{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-top:6px;}
@@ -1898,15 +1940,15 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     </div>
     <button id="d-ai-suggest-btn" class="dbtn" style="display:none;background:var(--purple,#7c3aed);margin-bottom:8px;font-size:12px;padding:8px 14px" onclick="aiSuggestDecide()">✦ AI Suggest thesis, catalyst &amp; exit for this ticker</button>
     <div id="d-ai-suggest-status" style="display:none;font-size:11px;color:var(--text2);margin-bottom:8px"></div>
-    <div class="dfield"><label class="dlabel">Your thesis — be specific (not "long term growth")</label><input class="dinput" id="d-thesis" placeholder="What specific event/product/contract makes this worth owning?" autocomplete="off" spellcheck="false" oninput="toggleThesisCheckBtn();syncTargetFromThesis()"></div>
+    <div class="dfield"><label class="dlabel">Your thesis — be specific (not "long term growth")</label><input class="dinput" id="d-thesis" placeholder="What specific event/product/contract makes this worth owning?" autocomplete="off" spellcheck="false" oninput="toggleThesisCheckBtn()"></div>
     <div id="d-thesis-check-wrap" style="margin:-2px 0 8px;display:none">
       <button id="d-thesis-check-btn" class="dbtn" style="width:auto;padding:7px 14px;margin:0;font-size:12px;font-weight:700;background:var(--blue,#2979ff);border:none;color:#fff;box-shadow:0 0 0 1px #2979ff55" onclick="runDecideThesisCheck()">✓ Test this thesis against the facts</button>
       <div id="d-thesis-check" style="margin-top:8px"></div>
     </div>
     <div class="dfield"><label class="dlabel">The binary catalyst — what specific thing has to happen?</label><input class="dinput" id="d-catalyst" placeholder="e.g. G2 Austin factory opens Q4 and revenue doubles" autocomplete="off" spellcheck="false"></div>
     <div class="dgrid">
-      <div class="dfield"><label class="dlabel">Your realistic price target ($)</label><input class="dinput" id="d-target" type="number" step="0.01" placeholder="e.g. 20.00" oninput="this.dataset.auto=''"></div>
-      <div class="dfield"><label class="dlabel">Recommended entry zone ($) <span style="color:var(--text3);font-size:9px">TA auto</span></label><input class="dinput" id="d-analyst" type="number" step="0.01" placeholder="auto-fills on lookup"><div id="d-entry-reason" style="font-size:10px;color:var(--text3);margin-top:3px"></div></div>
+      <div class="dfield"><label class="dlabel">Your price target (quote currency)</label><input class="dinput" id="d-target" type="number" min="0.000001" step="any" placeholder="Optional · e.g. 20.00" oninput="this.dataset.auto=''"></div>
+      <div class="dfield"><label class="dlabel">Analyst consensus (quote currency)</label><input class="dinput" id="d-analyst" type="number" step="0.01" placeholder="Unavailable unless reported"><div id="d-entry-reason" style="font-size:10px;color:var(--text3);margin-top:3px"></div></div>
     </div>
     <div class="dgrid">
       <div class="dfield"><label class="dlabel">Has it moved 20%+ in the past week?</label>
@@ -1945,13 +1987,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
           <select class="dinput" id="oc-from" onchange="ocFromChanged()"><option value="">Select a holding…</option></select>
           <div id="oc-from-info" style="font-size:10px;color:var(--text3);margin-top:4px"></div>
         </div>
-        <div class="dfield"><label class="dlabel">How much to free up ($)</label>
+        <div class="dfield"><label class="dlabel" id="oc-amount-label" for="oc-amount">Amount in the holding’s currency</label>
           <div style="display:flex;gap:5px;margin-bottom:5px">
             <button type="button" class="oc-amt-btn" onclick="ocSetTrim(0.3333)">Trim ⅓</button>
             <button type="button" class="oc-amt-btn" onclick="ocSetTrim(0.5)">½</button>
             <button type="button" class="oc-amt-btn" onclick="ocSetTrim(1)">All</button>
           </div>
-          <input class="dinput" id="oc-amount" type="number" step="100" placeholder="$ amount" oninput="ocRecompute()">
+          <input class="dinput" id="oc-amount" type="number" min="0" step="0.01" placeholder="Amount" oninput="delete this.dataset.trimFraction;ocRecompute()">
         </div>
       </div>
       <div class="dfield"><label class="dlabel">…INTO (search any ticker)</label>
@@ -2047,9 +2089,10 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- ===== DASHBOARD (merged with Review) ===== -->
-<div class="section" id="tab-dashboard">
-  <header class="pv-heading"><div><h1>Dashboard</h1><p>Review thesis changes, upcoming catalysts, and portfolio exposure.</p></div><div class="pv-actions"><button type="button" onclick="goTab('decide')">Open Decide</button><button type="button" class="pv-primary" onclick="goTab('xray')">Research a ticker</button></div></header>
+<div class="section active" id="tab-dashboard">
+  <header class="pv-heading"><div><h1>What changed since your last review?</h1><p>Review your holdings, inspect thesis evidence and check upcoming events.</p></div><div class="pv-actions"><button type="button" onclick="goTab('decide')">Open Decide</button><button type="button" class="pv-primary" onclick="goTab('xray')">Research a ticker</button></div></header>
 
+  <section id="pv-today-desk" aria-label="Today review workspace"><div class="pv-skel-card pv-skel"></div></section>
   <!-- PROFILE PROMPT CARD (populated by renderDashboardProfile) -->
   <div id="profile-prompt-card"></div>
 
@@ -2107,7 +2150,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- ===== NEWS ===== -->
-<div class="section" id="tab-news">
+<div class="section" id="tab-news"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Intel</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
   <style>
     #tab-news{font-family:var(--ui);
       --bg:#0a0b0d;--surface:#14161a;--surface2:#1a1d23;--border:#262a31;--border2:#2a2f37;
@@ -2393,6 +2436,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 
 </main>
+<dialog id="pv-today-evidence" aria-label="Thesis evidence"><form method="dialog" class="pv-actions"><button type="submit">Close</button></form><div id="pv-today-evidence-body"></div></dialog>
 </div>
 
 <!-- CHART POPOVER (singleton, lives outside render cycle) -->
@@ -2490,9 +2534,9 @@ const CRYPTO_IDS = {
 };
 let modalMode = '', editIdx = -1;
 let lastPriceUpdate = null;
-let _lastFetchTime = null; // in-memory only — never saved to Supabase; always reflects this session's last price check
+let _quoteRefreshResult = null;
+let _quoteRefreshInFlight = null;
 let priceRefreshTimer = null;
-let currentMarketSession = 'regular';
 // ── Error monitoring — report uncaught errors to telemetry so silent breaks surface in Admin (capped). ──
 (function(){
   var _pvErrN = 0;
@@ -2977,7 +3021,7 @@ function setPriceStatus(message) {
   // Keep the transient PRICE-fetch indicator quiet on tabs that don't show prices (Intel/Decide/News/
   // Sentiment/Journal/X-Ray). The fetch still runs (the header value stays live) — only the indicator is
   // scoped to price-relevant tabs. Feature status messages (X-Ray, Intel, etc.) are unaffected.
-  const isPriceFetchMsg = /^(Fetching latest prices|Updated \d+ prices|Prices current as of)/.test(message || '');
+  const isPriceFetchMsg = /^(Fetching latest prices|Quotes checked|Quote refresh|No new quotes)/.test(message || '');
   const priceTab = ['portfolio', 'watchlist', 'dashboard'].includes(window._currentTab || 'portfolio');
   if (isPriceFetchMsg && !priceTab) return;
   const status = document.getElementById('price-status');
@@ -2991,7 +3035,10 @@ function computedExits() {
     .map(p => ({
       ticker:  p.id,
       name:    p.name || p.id,
-      current: typeof p.price === 'number' ? p.price : 0,
+      current: Number.isFinite(p.price) && p.price > 0 ? p.price : null,
+      currency: p.currency || 'USD',
+      priceObservedAt: p.priceObservedAt,
+      priceSession: p.priceSession,
       shares:  p.shares || 0,
       avg:     p.avg || 0,
       desc:    p.exit || '',
@@ -3131,8 +3178,14 @@ function priceSymbolCandidates(item) {
   // Canadian listings FIRST: many tickers also have a US listing under the bare symbol in USD
   // (e.g. TMQ = NYSE-American US$3.60 vs TMQ.TO = TSX C$5.01). For a CAD holding the exchange-
   // suffixed symbol must win, so push .TO/.V ahead of the bare primary. Try both — brokerages disagree.
+  const explicitCanadianListing = /\.(TO|V|NE|CN)$/.test(raw);
+  if (item.currency === 'CAD' && explicitCanadianListing) return [raw];
   if (item.currency === 'CAD') {
     const base = raw.replace(/\.(TO|V|NE|CN)$/, '');
+    const venture = /TSX-V|TSXV|VENTURE/.test(exchange);
+    // Honor an explicitly selected venue before considering legacy unsuffixed records.
+    if (venture) return [base + '.V'];
+    if (/\bTSX\b/.test(exchange)) return [base + '.TO'];
     candidates.push(base + '.TO', base + '.V');
   }
   candidates.push(primary);
@@ -3148,6 +3201,8 @@ function priceSymbolCandidates(item) {
 }
 
 function proxiedUrls(url) {
+  const params = new URL(url, location.origin).searchParams;
+  if ([...params.keys()].some(key => /^(token|api_?key|access_token|apikey)$/i.test(key))) return [url];
   const encoded = encodeURIComponent(url);
   return [
     url,
@@ -3177,28 +3232,22 @@ async function fetchJsonFromRoutes(url) {
   }
 }
 
-async function fetchYahooBatchPrices(symbols) {
-  // LIVE PRICES ONLY. The server route (/api/prices) is the single source of truth — it fetches
-  // Yahoo server-side with query1/query2 retries. We deliberately do NOT fall back to client-side
-  // CORS proxies (allorigins/corsproxy/codetabs): those cache responses for hours/days and were
-  // silently serving stale prices (e.g. RDW $18.92 vs live $15.50) stamped as "live now". A missing
-  // price is reported as a skip — never replaced with stale data.
-  return await fetchServerPrices(symbols);
-}
-
 async function fetchServerPrices(symbols) {
   const prices = new Map();
   const supported = [...new Set(symbols.filter(Boolean).map(s => String(s).trim().toUpperCase()))];
-  if (!supported.length) return prices;
-  try {
-    const res = await fetch('/api/prices?symbols=' + supported.map(encodeURIComponent).join(','), {cache:'no-store'});
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    (data.prices || []).forEach(row => {
-      if (!row?.symbol || !Number.isFinite(row.price) || row.price <= 0) return;
-      prices.set(String(row.symbol).toUpperCase(), {price:Number(row.price), session:row.session || 'regular', timestamp:row.timestamp || null, regularMarketPrice:(Number.isFinite(row.regularMarketPrice)&&row.regularMarketPrice>0)?Number(row.regularMarketPrice):null, regularMarketTime:row.regularMarketTime || null, changePercent:Number.isFinite(row.changePercent)?Number(row.changePercent):null, source:row.source || 'Yahoo'});
-    });
-  } catch (e) { console.warn('Server price feed unavailable', e); }
+  // The route accepts 120 symbols. Bound both the request size and the number of in-flight requests.
+  for (let offset = 0; offset < supported.length; offset += 60) {
+    const batch = supported.slice(offset, offset + 60);
+    try {
+      const res = await fetch('/api/prices?symbols=' + batch.map(encodeURIComponent).join(','), {cache:'no-store'});
+      if (!res.ok) continue;
+      const data = await res.json();
+      for (const row of Array.isArray(data.prices) ? data.prices : []) {
+        if (!row?.symbol || !Number.isFinite(row.price) || row.price <= 0) continue;
+        prices.set(String(row.symbol).toUpperCase(), {price:row.price, session:row.session || '', timestamp:quoteEpochSeconds(row.timestamp), regularMarketPrice:Number.isFinite(row.regularMarketPrice) && row.regularMarketPrice > 0 ? row.regularMarketPrice : null, regularMarketTime:quoteEpochSeconds(row.regularMarketTime), changePercent:Number.isFinite(row.changePercent) ? row.changePercent : null, source:row.source || '', currency:row.currency || '', marketState:row.marketState || '', delay:Number.isFinite(row.delayMinutes) ? row.delayMinutes : null});
+      }
+    } catch (e) { console.warn('Server price feed unavailable', e); }
+  }
   return prices;
 }
 
@@ -3225,30 +3274,35 @@ function quoteFromYahoo(q) {
 
 async function fetchProviderPrices(symbols) {
   const prices = new Map();
-  const supported = symbols.filter(Boolean);
-  if (!supported.length) return prices;
-
-  if (appSettings.finnhubKey) {
-    await Promise.all(supported.map(async symbol => {
-      try {
-        const data = await fetchJsonFromRoutes('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(symbol) + '&token=' + encodeURIComponent(appSettings.finnhubKey));
-        const price = data?.c || data?.pc;
-        if (Number.isFinite(price)) prices.set(symbol, { price, session:'provider' });
-      } catch (e) {}
+  if (!appSettings.finnhubKey && !appSettings.polygonKey) return prices;
+  // Provider credentials may only be sent to that provider's official endpoint.
+  const direct = async url => {
+    try {
+      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(4500)});
+      return response.ok ? await response.json() : null;
+    } catch { return null; }
+  };
+  // These optional endpoints return US quotes by default. A foreign listing must use its native feed.
+  const eligible = symbols.filter(s => /^[A-Z]{1,6}$/.test(s));
+  for (let start = 0; start < eligible.length; start += 6) {
+    await Promise.all(eligible.slice(start, start + 6).map(async symbol => {
+      let quote = null;
+      if (appSettings.finnhubKey) {
+        const data = await direct('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(symbol) + '&token=' + encodeURIComponent(appSettings.finnhubKey));
+        if (Number.isFinite(data?.c) && data.c > 0) {
+          quote = {price:data.c, timestamp:quoteEpochSeconds(data.t), session:'regular', changePercent:Number.isFinite(data.dp) ? data.dp : null, source:'Finnhub', currency:'USD'};
+        }
+      }
+      if (!quote && appSettings.polygonKey) {
+        const data = await direct('https://api.polygon.io/v2/last/trade/' + encodeURIComponent(symbol) + '?apiKey=' + encodeURIComponent(appSettings.polygonKey));
+        if (Number.isFinite(data?.results?.p) && data.results.p > 0) {
+          // Polygon last-trade timestamps are nanoseconds.
+          quote = {price:data.results.p, timestamp:quoteEpochSeconds(Math.floor(data.results.t / 1e9)), session:'', source:'Polygon', currency:'USD'};
+        }
+      }
+      if (quote) prices.set(symbol, quote);
     }));
   }
-
-  if (appSettings.polygonKey) {
-    await Promise.all(supported.map(async symbol => {
-      if (prices.has(symbol)) return;
-      try {
-        const data = await fetchJsonFromRoutes('https://api.polygon.io/v2/last/trade/' + encodeURIComponent(symbol) + '?apiKey=' + encodeURIComponent(appSettings.polygonKey));
-        const price = data?.results?.p;
-        if (Number.isFinite(price)) prices.set(symbol, { price, session:'provider' });
-      } catch (e) {}
-    }));
-  }
-
   return prices;
 }
 
@@ -3820,12 +3874,16 @@ function dismissCatalystAlert(id) {
 function updatePriceHistoryAndAlerts(entries) {
   const now = Date.now();
   entries.forEach(({ type, item }) => {
+    if (quoteObservationState(item, now) !== 'recent') return;
+    const observedAt = item.priceObservedAt * 1000;
     const ticker = (item.id || item.ticker || '').toUpperCase();
     const price = type === 'position' ? item.price : item.current;
     if (!ticker || !Number.isFinite(price) || price <= 0) return;
     const rows = (priceHistory[ticker] || []).filter(row => now - row.time < 30*60*60*1000);
     const old = rows.find(row => now - row.time >= 23*60*60*1000) || rows[0];
-    rows.push({ time: now, price });
+    if (rows.some(row => row.time === observedAt)) return;
+    rows.push({ time: observedAt, price });
+    rows.sort((a,b) => a.time - b.time);
     priceHistory[ticker] = rows.slice(-80);
     if (old?.price > 0) {
       const move = (price - old.price) / old.price * 100;
@@ -3837,12 +3895,18 @@ function updatePriceHistoryAndAlerts(entries) {
     }
   });
 }
-async function fetchPrices() {
+function fetchPrices() {
+  if (_quoteRefreshInFlight) return _quoteRefreshInFlight;
+  _quoteRefreshInFlight = runPriceRefresh().finally(() => {
+    _quoteRefreshInFlight = null;
+    const btn = document.getElementById('refresh-btn');
+    if (btn) { btn.textContent = 'Refresh Prices'; btn.disabled = false; }
+  });
+  return _quoteRefreshInFlight;
+}
+async function runPriceRefresh() {
   const btn = document.getElementById('refresh-btn');
-  if (btn) btn.textContent = 'Fetching...';
-  // Update the header clock immediately — same moment as the right-side status text
-  _lastFetchTime = new Date();
-  updateMktSessionHeader();
+  if (btn) { btn.textContent = 'Fetching…'; btn.disabled = true; }
   setPriceStatus('Fetching latest prices...');
 
   const items = [
@@ -3873,143 +3937,125 @@ async function fetchPrices() {
     }).catch(() => {});
   }
 
-  // -- All prices (stocks + crypto) via Yahoo Finance --
-  // crypto uses XRP-USD / XRP-CAD format; priceSymbolCandidates handles this
-  const bySymbol = new Map();
-  items.forEach(entry => {
-    priceSymbolCandidates(entry.item).forEach(symbol => {
-      if (!bySymbol.has(symbol)) bySymbol.set(symbol, []);
-      bySymbol.get(symbol).push(entry);
-    });
-  });
+  const candidatesByItem = new Map(items.map(entry => [entry.item, priceSymbolCandidates(entry.item)]));
+  const entrySymbols = [...new Set([...candidatesByItem.values()].flat())];
+  const gemSyms = window._currentTab === 'intel' && Array.isArray(_gemRadarData?.candidates)
+    ? _gemRadarData.candidates.map(c => String(c.ticker || '').toUpperCase()).filter(s => /^[A-Z0-9.\\-]{1,24}$/.test(s)) : [];
+  const quotes = await fetchServerPrices([...new Set(entrySymbols.concat(gemSyms))]);
+  const missing = entrySymbols.filter(symbol => !quotes.has(symbol));
+  const optional = await fetchProviderPrices(missing);
+  optional.forEach((value, key) => quotes.set(key, value));
 
-  let updated = 0;
-  let failures = [];
-  const updatedEntries = new Set();
-  const entriesBySymbol = [...bySymbol.entries()];
-  // Also fetch live prices for the visible Intel gems (they aren't positions/watchlist) so their cards
-  // show live prices, not the radar's frozen snapshot. Only when Intel is open — no wasted calls otherwise.
-  const gemSyms = (window._currentTab === 'intel' && _gemRadarData && Array.isArray(_gemRadarData.candidates))
-    ? _gemRadarData.candidates.map(c => String(c.ticker || '').toUpperCase()).filter(s => s && !/[^A-Z0-9.\-]/.test(s)) : [];
-  const symbols = [...new Set([...entriesBySymbol.map(([symbol]) => symbol), ...gemSyms])];
-  const providerPrices = await fetchProviderPrices(symbols);
-  const batchPrices = await fetchYahooBatchPrices(symbols);
-  providerPrices.forEach((price, symbol) => { if (!batchPrices.has(symbol)) batchPrices.set(symbol, price); });
-  const missing = entriesBySymbol.filter(([symbol]) => !batchPrices.has(symbol));
-  const fallbackResults = await Promise.all(missing.map(async ([symbol, entries]) => ({
-    symbol, entries, price: await fetchYahooPrice(symbol)
-  })));
-  const fallbackPrices = new Map(fallbackResults.map(({ symbol, price }) => [symbol, price]));
-
-  entriesBySymbol.forEach(([symbol, entries]) => {
-    const quote = batchPrices.has(symbol) ? batchPrices.get(symbol) : fallbackPrices.get(symbol);
-    // NOTE: typeof null === 'object', so guard against null/undefined before reading .price —
-    // a null quote (symbol Yahoo couldn't price) must be a skip, never crash the whole refresh.
-    const price = (quote && typeof quote === 'object') ? quote.price : quote;
-    if (!Number.isFinite(price)) return; // this candidate symbol had no price — a sibling may still resolve it
-    entries.forEach(({ type, item }) => {
-      if (updatedEntries.has(item)) return;
-      const rounded = parseFloat(price.toFixed(4));
-      if (type === 'position') item.price = rounded;
-      else item.current = rounded;
-      item.priceSession = typeof quote === 'object' ? quote.session : 'regular';
-      // Fall back to now if Yahoo didn't return a regularMarketTime (common for low-volume TSX stocks)
-      item.priceTimestamp = typeof quote === 'object' ? (quote.timestamp || Math.floor(Date.now()/1000)) : Math.floor(Date.now()/1000);
-      item.regularMarketPrice = typeof quote === 'object' ? quote.regularMarketPrice : null;
-      item.regularMarketTime = typeof quote === 'object' ? quote.regularMarketTime : null;
-      item.changePercent = typeof quote === 'object' && Number.isFinite(quote.changePercent) ? quote.changePercent : null;
-      item.priceSource = typeof quote === 'object' ? quote.source : 'Yahoo';
-      updatedEntries.add(item);
-      updated++;
-    });
-  });
-
-  // Cache EVERY live price we fetched (keyed by symbol) so non-portfolio surfaces (Intel gems) can read
-  // a live price instead of a stale snapshot. Live-only, in-memory, never persisted.
-  batchPrices.forEach((q, sym) => { if (q && typeof q === 'object' && Number.isFinite(q.price)) livePriceCache[String(sym).toUpperCase()] = { price: q.price, changePercent: Number.isFinite(q.changePercent) ? q.changePercent : null }; });
-
-  // True failures = items NO candidate symbol could price (not just one dead sibling like TMQ.V).
-  failures = items
-    .filter(({ item }) => !updatedEntries.has(item))
-    .map(({ item }) => (item.id || item.ticker || '?'));
-
-  const now = new Date();
-  const allSessions = [...updatedEntries].map(item => item.priceSession).filter(Boolean);
-  if (allSessions.length) {
-    const counts = {};
-    allSessions.forEach(s => counts[s] = (counts[s]||0) + 1);
-    currentMarketSession = Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+  const accepted = [];
+  for (const entry of items) {
+    const {type, item} = entry;
+    // Preserve each holding's listing order and currency. A same-symbol US listing cannot replace CAD.
+    const candidates = candidatesByItem.get(item);
+    const quote = candidates.map(symbol => quotes.get(symbol)).find(row => row && row.currency && (!item.currency || item.currency === row.currency));
+    if (!quote) continue;
+    const priorTime = quoteEpochSeconds(item.priceObservedAt);
+    if (priorTime && (!quote.timestamp || quote.timestamp < priorTime)) continue;
+    item[type === 'position' ? 'price' : 'current'] = quote.price;
+    item.priceSession = quote.session;
+    item.priceObservedAt = quote.timestamp;
+    item.priceTimestamp = quote.timestamp;
+    item.priceMarketState = quote.marketState || '';
+    item.priceDelayMinutes = quote.delay ?? null;
+    item.regularMarketPrice = quote.regularMarketPrice ?? null;
+    item.regularMarketTime = quote.regularMarketTime ?? null;
+    item.changePercent = quote.changePercent ?? null;
+    item.priceSource = quote.source || '';
+    accepted.push(entry);
   }
 
-  // _lastFetchTime is in-memory only — never touches Supabase, never gets overwritten by syncFromServer
-  _lastFetchTime = now;
-  lastPriceUpdate = now.toISOString();
+  quotes.forEach((q, symbol) => {
+    const prior = livePriceCache[symbol];
+    if (prior?.priceObservedAt && (!q.timestamp || q.timestamp < prior.priceObservedAt)) return;
+    livePriceCache[symbol] = {price:q.price, changePercent:q.changePercent, priceObservedAt:q.timestamp,
+      priceSession:q.session, priceMarketState:q.marketState, priceDelayMinutes:q.delay, priceSource:q.source, currency:q.currency};
+  });
+
+  const observations = accepted.map(({item}) => item.priceObservedAt).filter(Boolean);
+  const actualObservation = observations.length ? new Date(Math.max(...observations) * 1000).toISOString() : null;
+  const matchedPositions = accepted.filter(({type}) => type === 'position').length;
+  _quoteRefreshResult = {latestObservedAt: actualObservation, checkedPositions:items.filter(({type}) => type === 'position').length, matchedPositions};
+  if (actualObservation) lastPriceUpdate = actualObservation;
+  if (matchedPositions) _pricesFetchedOnce = true;
   updateMktSessionHeader();
-
-  if (updated > 0) {
-    updatePriceHistoryAndAlerts(items);
-    saveState(); // saves lastPriceUpdate + price changes
-    const sessionTag = currentMarketSession === 'pre-market' ? ' [PRE-MKT]' : currentMarketSession === 'after-hours' ? ' [AFTER-HRS]' : '';
-    setPriceStatus('Updated ' + updated + ' prices at ' + now.toLocaleTimeString() + sessionTag);
-    renderAll();
-  } else {
-    // Persist the new timestamp even when no prices changed — prevents syncFromServer reverting to old value
+  if (accepted.length) {
+    updatePriceHistoryAndAlerts(accepted);
     saveState();
-    setPriceStatus('Prices current as of ' + now.toLocaleTimeString());
   }
-  if (failures.length && updated > 0) {
-    setPriceStatus('Updated ' + updated + ' prices' + (failures.length ? '; skipped ' + failures.slice(0,4).join(', ') + (failures.length>4?'...':'') : ''));
-  }
-  // First live fetch of the session is done — repaint so the Total Value (gated on _pricesFetchedOnce)
-  // swaps its loading placeholder for the FRESH number. Covers the updated===0 path where renderAll
-  // above didn't run, so the placeholder never gets stuck.
-  const _firstFetchDone = !_pricesFetchedOnce; _pricesFetchedOnce = true;
-  if (_firstFetchDone && updated === 0) renderAll();
-  // Repaint Intel gem cards with the live prices just cached (renderAll doesn't own the radar).
+  setPriceStatus(items.length ? 'Quotes checked: ' + accepted.length + ' of ' + items.length + ' returned usable prices.' : 'No positions or watchlist quotes to refresh.');
+  renderAll();
   if (window._currentTab === 'intel' && _gemRadarData) renderGemRadar(_gemRadarData);
-  if (btn) btn.textContent = 'Refresh Prices';
 }
 
 // ============ PRICE DISPLAY HELPERS ============
+function quoteEpochSeconds(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  const seconds = value > 1e12 ? value / 1000 : value;
+  return seconds <= Date.now() / 1000 + 60 ? Math.floor(seconds) : null;
+}
+
+function quoteObservationState(item, now = Date.now()) {
+  const price = 'price' in item ? item.price : item.current;
+  if (!Number.isFinite(price) || price <= 0) return 'unavailable';
+  const observed = quoteEpochSeconds(item.priceObservedAt);
+  if (!observed) return 'last-known';
+  const ageMinutes = (now - observed * 1000) / 60000;
+  const state = String(item.priceMarketState || '').toUpperCase();
+  if (ageMinutes <= 96 * 60 && (item.priceSession === 'previous close' || /^CLOSED|^POSTPOST/.test(state))) return 'closed';
+  if (item.priceDelayMinutes > 0) return 'last-known';
+  if (ageMinutes > (item.priceSource === 'CoinGecko' || isCrypto(item) ? 5 : 10)) return 'last-known';
+  if (!['regular','pre-market','after-hours'].includes(item.priceSession)) return 'last-known';
+  return 'recent';
+}
+
+function summarizePositionQuotes() {
+  const states = positions.map(item => quoteObservationState(item));
+  const recent = states.filter(s => s === 'recent').length;
+  const closed = states.filter(s => s === 'closed').length;
+  const unavailable = states.filter(s => s === 'unavailable').length;
+  return {total:states.length, recent, closed, unavailable, lastKnown:states.length - recent - closed - unavailable};
+}
+
+function quoteCoverageText(q) {
+  if (!q.total) return '';
+  if (!_quoteRefreshResult) return 'Checking quote coverage';
+  const shown = [];
+  if (q.recent) shown.push(q.recent + '/' + q.total + ' recent');
+  if (q.closed) shown.push(q.closed + ' closed');
+  if (q.lastKnown) shown.push(q.lastKnown + ' last known');
+  if (q.unavailable) shown.push(q.unavailable + ' unavailable');
+  if (_quoteRefreshResult.checkedPositions && _quoteRefreshResult.matchedPositions === 0) shown.push('refresh unavailable');
+  else if (_quoteRefreshResult.matchedPositions < _quoteRefreshResult.checkedPositions) shown.push('partial refresh');
+  return shown.join(' · ');
+}
+
 function fmtPriceTime(item) {
-  const ts = item.priceTimestamp;
-  if (!ts) return '';
-  try {
-    const d = new Date(ts * 1000);
-    const timeStr = d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit', hour12:true, timeZone:'America/New_York'}).toLowerCase().replace(' ','');
-    const session = item.priceSession;
-    if (session === 'pre-market') return 'pre-mkt ' + timeStr + ' ET';
-    if (session === 'after-hours') return 'after-hrs ' + timeStr + ' ET';
-    return 'as of ' + timeStr + ' ET';
-  } catch(e) { return ''; }
+  const timestamp = quoteEpochSeconds(item.priceObservedAt);
+  if (!timestamp) return '';
+  const date = new Date(timestamp * 1000);
+  const text = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/New_York'}).format(date);
+  return text + ' ET';
 }
 
 function renderPriceCellHtml(item, currency) {
+  const state = quoteObservationState(item);
+  if (state === 'unavailable') return '<span class="price-ext">Quote unavailable</span>';
+  const price = 'price' in item ? item.price : item.current;
   const session = item.priceSession;
-  const price = ('price' in item) ? item.price : item.current;
-  const timeStr = fmtPriceTime(item);
-  const isExtended = session === 'pre-market' || session === 'after-hours';
-  const isClosed = !isExtended && (session === 'previous close' || session === 'bid' || session === 'ask');
-
-  if (isExtended) {
-    const badgeClass = session === 'pre-market' ? 'pre' : 'post';
-    const badgeLabel = session === 'pre-market' ? 'PRE-MKT' : 'AFTER-HRS';
-    const priceColor = session === 'pre-market' ? 'var(--yellow)' : 'var(--blue)';
-    const closeRef = (item.regularMarketPrice && Math.abs(item.regularMarketPrice - price) > 0.0001)
-      ? `<div class="price-ext">Close: ${fmtAssetPrice(item.regularMarketPrice, currency)}</div>`
-      : '';
-    const tsRef = timeStr ? `<span class="price-ext">${timeStr}</span>` : '';
-    return `<div class="price-cell"><div class="price-main-row"><span style="font-family:var(--mono);font-size:11px;font-weight:700;color:${priceColor}">${fmtAssetPrice(price,currency)}<span class="mkt-badge ${badgeClass}">${badgeLabel}</span></span>${tsRef}</div>${closeRef}</div>`;
-  }
-
-  if (isClosed) {
-    const tsRef = timeStr ? `<span class="price-ext">${timeStr}</span>` : '';
-    return `<div class="price-cell"><div class="price-main-row"><span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text2)">${fmtAssetPrice(price,currency)}<span class="mkt-badge closed">CLOSED</span></span>${tsRef}</div></div>`;
-  }
-
-  // Regular market hours — green dot
-  const tsRef = timeStr ? `<span class="price-ext">${timeStr}</span>` : '';
-  return `<div class="price-cell"><div class="price-main-row"><span class="price-live"><span class="live-dot"></span>${fmtAssetPrice(price,currency)}</span>${tsRef}</div></div>`;
+  const time = fmtPriceTime(item);
+  const label = state === 'closed' ? 'CLOSED' : state === 'last-known' ? (item.priceDelayMinutes > 0 ? 'DELAYED' : 'LAST KNOWN')
+    : session === 'pre-market' ? 'PRE-MKT' : session === 'after-hours' ? 'AFTER-HRS' : 'RECENT';
+  const klass = state !== 'recent' ? 'closed' : session === 'after-hours' ? 'post' : session === 'pre-market' ? 'pre' : 'recent';
+  const timestamp = time ? '<span class="price-ext">' + escapeHtml(time) + '</span>' : '<span class="price-ext">Time unavailable</span>';
+  const source = item.priceSource ? ' title="' + escapeHtml(item.priceSource) + '"' : '';
+  const close = state === 'recent' && /^(pre-market|after-hours)$/.test(session) && item.regularMarketPrice && Math.abs(item.regularMarketPrice - price) > .0001
+    ? '<div class="price-ext">Close: ' + fmtAssetPrice(item.regularMarketPrice, currency) + '</div>' : '';
+  return '<div class="price-cell"' + source + '><div class="price-main-row"><span class="price-live">' + fmtAssetPrice(price,currency)
+    + '<span class="mkt-badge ' + klass + '">' + label + '</span></span>' + timestamp + '</div>' + close + '</div>';
 }
 
 async function fetchLiveUsdCad() {
@@ -4038,17 +4084,10 @@ function getRefreshMs() {
 function updateMktSessionHeader() {
   const el = document.getElementById('h-mkt-session');
   if (!el) return;
-  // Prefer _lastFetchTime (this session, never overwritten by Supabase restore)
-  // Fall back to lastPriceUpdate (persisted, shown on first load before first fetch)
-  const ts = _lastFetchTime || (lastPriceUpdate ? new Date(lastPriceUpdate) : null);
-  if (!ts) { el.textContent = ''; return; }
-  const timeStr = ts.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase().replace(' ','');
-  let label = 'regular';
-  if (currentMarketSession === 'pre-market') label = 'pre-market';
-  else if (currentMarketSession === 'after-hours') label = 'after-hours';
-  else if (currentMarketSession === 'previous close') label = 'closed';
-  el.textContent = 'live · ' + timeStr;
-  try { localStorage.setItem('pv_hdr_session', el.textContent); } catch (_) {}
+  const coverage = summarizePositionQuotes();
+  const label = quoteCoverageText(coverage);
+  if (el.textContent !== label) el.textContent = label;
+  try { localStorage.setItem('pv_hdr_session', label); } catch (_) {}
 }
 
 // ============ RENDER ============
@@ -4213,10 +4252,12 @@ function renderPositions() {
   const hPnlEl = document.getElementById('h-pnl');
   // Until the first LIVE price fetch lands this session, show a quiet placeholder instead of flashing
   // the stale saved total (the C$27,950 → C$28,286 jump). renderAll() fires the moment prices arrive.
-  if (!_pricesFetchedOnce && positions.length) {
-    // Until the first LIVE price fetch lands this session, show a quiet "•••" buffer rather than a stale
-    // cached total — the value must be accurate-or-nothing, never a stale number presented as live.
-    hValEl.textContent = dispSym + '•••';
+  const quoteCoverage = summarizePositionQuotes();
+  updateMktSessionHeader();
+  if ((!_pricesFetchedOnce || quoteCoverage.unavailable) && positions.length) {
+    // Do not display a total when some holdings have no usable price.
+    hValEl.textContent = quoteCoverage.unavailable ? '—' : dispSym + '•••';
+    try { localStorage.removeItem('pv_hdr_value'); } catch (_) {}
     hValEl.style.opacity = '.4';
     hPnlEl.textContent = '';
     hPnlEl.style.opacity = '.4';
@@ -4230,7 +4271,7 @@ function renderPositions() {
     hPnlEl.textContent = (tp>=0?'+':'') + dispSym + Math.abs(dispTp).toLocaleString('en',{maximumFractionDigits:0});
   }
   const hValLbl = document.getElementById('h-val-label');
-  if (hValLbl) hValLbl.textContent = 'Total Value';
+  if (hValLbl) hValLbl.textContent = quoteCoverage.unavailable ? 'Total unavailable' : quoteCoverage.recent < quoteCoverage.total ? 'Last-known total' : 'Total Value';
   document.getElementById('h-best').textContent = bestTk;
   const goalEl = document.getElementById('h-goal-pct');
   const goalLbl = document.getElementById('h-goal-label');
@@ -5068,6 +5109,13 @@ function parseRungPrice(priceStr) {
 }
 
 // Returns array of { ticker, rung, status: 'approaching'|'triggered', pct } for all exits
+function journalQuoteTime(item) {
+  const observedAt = Number(item.priceObservedAt);
+  if (!Number.isFinite(observedAt) || observedAt <= 0) return '';
+  const observed = new Date(observedAt * 1000);
+  if (!Number.isFinite(observed.getTime())) return '';
+  return new Intl.DateTimeFormat(undefined, {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}).format(observed);
+}
 function getExitRungAlerts() {
   const alerts = [];
   computedExits().forEach(e => {
@@ -5078,9 +5126,9 @@ function getExitRungAlerts() {
       if (!target) return;
       const ratio = current / target;
       if (ratio >= 1.0) {
-        alerts.push({ ticker: e.ticker, name: e.name, rungPrice: r.price, action: r.action, status: 'triggered', pct: ((ratio - 1) * 100).toFixed(1) });
+        alerts.push({ ticker: e.ticker, name: e.name, rungPrice: r.price, action: r.action, observed: journalQuoteTime(e), status: 'triggered', pct: ((ratio - 1) * 100).toFixed(1) });
       } else if (ratio >= 0.90) {
-        alerts.push({ ticker: e.ticker, name: e.name, rungPrice: r.price, action: r.action, status: 'approaching', pct: ((1 - ratio) * 100).toFixed(1) });
+        alerts.push({ ticker: e.ticker, name: e.name, rungPrice: r.price, action: r.action, observed: journalQuoteTime(e), status: 'approaching', pct: ((1 - ratio) * 100).toFixed(1) });
       }
     });
   });
@@ -5088,6 +5136,7 @@ function getExitRungAlerts() {
 }
 
 function renderExits() {
+  renderJournalDecisions();
   const g = document.getElementById('exit-grid');
   const st = {pending:'background:var(--border);color:var(--text3)',conditional:'background:var(--blue-dim);color:var(--blue)',deadline:'background:var(--red-dim);color:var(--red)'};
   // Show exit tripwire alerts banner if any rungs are approaching or triggered
@@ -5097,47 +5146,50 @@ function renderExits() {
       ${rungAlerts.map(a => `<div class="exit-alert-strip${a.status==='triggered'?' triggered':''}">
         <div>
           <span class="tk" style="font-size:14px;vertical-align:middle">${escapeHtml(a.ticker)}</span>
-          <strong style="margin-left:6px">${a.status === 'triggered' ? 'TARGET HIT' : 'APPROACHING TARGET'}</strong>
-          — ${escapeHtml(a.rungPrice)} ${a.status === 'triggered' ? `(now ${a.pct}% above — EXECUTE PLAN)` : `(${a.pct}% away — PREPARE)`}
-          <div style="font-size:11px;margin-top:3px;opacity:.75">${escapeHtml(a.action)}</div>
+          <strong style="margin-left:6px">${a.status === 'triggered' ? 'LAST QUOTE MET TARGET' : 'LAST QUOTE NEAR TARGET'}</strong>
+          <span class="priv-amt">— ${escapeHtml(a.rungPrice)} ${a.status === 'triggered' ? `(${a.pct}% above)` : `(${a.pct}% away)`}</span>
+          <small>${a.observed ? `· ${escapeHtml(a.observed)}` : '· quote time unavailable'}</small>
+          <div class="pv-journal-private" style="font-size:11px;margin-top:3px;opacity:.75">${escapeHtml(a.action)}</div>
         </div>
       </div>`).join('')}
     </div>` : '';
   // Hoist the ACTIONABLE alerts (firing / approaching) to the top of the Journal so they're not buried
   // with the reference ledger at the bottom of the page. The full per-position list stays below as reference.
   const topHost = document.getElementById('exit-alerts-top');
-  if (topHost) topHost.innerHTML = rungAlerts.length ? '<div class="sh" style="max-width:780px;margin:6px auto 8px"><span class="sh-title" style="color:var(--green)">⚡ Exits firing now</span></div>' + alertBanner : '';
+  if (topHost) topHost.innerHTML = rungAlerts.length ? '<div class="sh" style="max-width:780px;margin:6px auto 8px"><span class="sh-title" style="color:var(--green)">Exit checkpoints</span></div>' + alertBanner : '';
   const exits = computedExits();
   if (!exits.length) {
     g.innerHTML = '<div class="pv-empty"><div class="pv-empty-icon">🚪</div><div class="pv-empty-title">No exit rules yet</div><div class="pv-empty-desc">Add an exit rule to any position to see your plan here. Edit a position and fill in the take-profit or exit rule field.</div></div>';
     return;
   }
   g.innerHTML = exits.map(e => {
-    const current = typeof e.current === 'number' ? e.current : 0;
-    const pnl = (current - e.avg) * e.shares;
-    const pct = e.avg ? ((current - e.avg) / e.avg * 100).toFixed(1) : '0.0';
-    const pnlColor = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+    const current = e.current;
+    const pnl = current !== null && e.avg > 0 ? (current - e.avg) * e.shares : null;
+    const pct = pnl !== null ? ((current - e.avg) / e.avg * 100).toFixed(1) : null;
+    const pnlColor = pnl === null ? 'var(--text3)' : pnl >= 0 ? 'var(--green)' : 'var(--red)';
+    const observed = journalQuoteTime(e);
     return `<div class="ecard">
       <div class="etop">
         <span class="tk" style="font-size:14px">${escapeHtml(e.ticker)}</span>
         <div style="text-align:right">
-          <div style="font-family:var(--mono);font-size:13px;color:${pnlColor}">${pnl>=0?'+':''}$${Math.abs(pnl).toFixed(0)} (${pct}%)</div>
-          <div style="font-size:10px;color:var(--text3)">${e.shares.toFixed(isCryptoSymbol(e.ticker)?4:0)} ${isCryptoSymbol(e.ticker)?'coins':(/^SI[=-]?F$/i.test(e.ticker)?'oz':'shares')} @ $${e.avg} — Now: $${current.toFixed(2)}</div>
+          <div class="priv-amt" style="font-family:var(--mono);font-size:13px;color:${pnlColor}">${pnl === null ? '—' : `${pnl >= 0 ? '+' : '−'}${fmtAssetPrice(Math.abs(pnl), e.currency)} (${pct}%)`}</div>
+          <div class="priv-amt" style="font-size:11px;color:var(--text3)">${Number(e.shares).toLocaleString(undefined,{maximumFractionDigits:isCryptoSymbol(e.ticker)?8:4})} ${_assetUnit(e.ticker)} · Avg ${e.avg > 0 ? fmtAssetPrice(e.avg, e.currency) : '—'} · Last ${current !== null ? fmtAssetPrice(current, e.currency) : '—'}</div>
+          <div style="font-size:11px;color:var(--text3)">${current === null ? 'Quote unavailable' : observed ? 'Observed ' + escapeHtml(observed) : 'Quote time unavailable'}</div>
         </div>
       </div>
-      <div class="edesc">${escapeHtml(e.desc)}</div>
+      <div class="edesc pv-journal-private">${escapeHtml(e.desc)}</div>
       <div class="rungs">${e.rungs.map(r => {
         const target = parseRungPrice(r.price);
         let rungClass = '';
         let badge = '';
         if (target && current > 0) {
           const ratio = current / target;
-          if (ratio >= 1.0) { rungClass = ' triggered'; badge = `<span class="rung-alert-badge triggered">TARGET HIT</span>`; }
+          if (ratio >= 1.0) { rungClass = ' triggered'; badge = `<span class="rung-alert-badge triggered">LAST QUOTE MET TARGET</span>`; }
           else if (ratio >= 0.90) { rungClass = ' approaching'; badge = `<span class="rung-alert-badge approaching">${((1-ratio)*100).toFixed(0)}% AWAY</span>`; }
         }
         return `<div class="rung${rungClass}">
-          <div class="rprice">${escapeHtml(r.price)}</div>
-          <div class="rdetail"><div class="raction">${escapeHtml(r.action)}</div><div class="rresult">${escapeHtml(r.result)}</div></div>
+          <div class="rprice priv-amt">${escapeHtml(r.price)}</div>
+          <div class="rdetail pv-journal-private"><div class="raction">${escapeHtml(r.action)}</div><div class="rresult">${escapeHtml(r.result)}</div></div>
           <span class="rstatus" style="${st[r.status]||''}">${escapeHtml(r.status)}</span>
           ${badge}
         </div>`;
@@ -5145,6 +5197,135 @@ function renderExits() {
     </div>`;
   }).join('');
 }
+
+
+const JOURNAL_CHOICES = Object.freeze({ wait:'Wait for an update', hold:'Hold', trim:'Plan a trim', add:'Plan an add', exit:'Plan an exit' });
+function journalStorageKey() {
+  const email = typeof window.__pv?.email === 'string' ? window.__pv.email.trim().toLowerCase() : '';
+  return email ? 'plainview.journal.decisions.v1:' + email : '';
+}
+function journalToday(now = new Date()) {
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+}
+function journalDateLabel(date) {
+  return new Intl.DateTimeFormat(undefined, {month:'short', day:'numeric', year:'numeric'}).format(date);
+}
+function journalDateInput(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T12:00:00');
+  return Number.isFinite(date.getTime()) && journalToday(date) === value;
+}
+function journalTrackedTickers() {
+  return [...new Set(positions.map(p => workspaceTicker(p?.id)).concat(watchlist.map(w => workspaceTicker(w?.ticker))).filter(Boolean))].sort();
+}
+function readJournalDecisions(key = journalStorageKey()) {
+  if (!key) return [];
+  const rows = JSON.parse(localStorage.getItem(key) || '[]');
+  if (!Array.isArray(rows)) throw new Error('Invalid decision journal');
+  return rows.filter(row => row && typeof row.id === 'string' && /^[a-f0-9-]{36}$/i.test(row.id)
+    && workspaceTicker(row.ticker) === row.ticker && !!row.ticker && Object.hasOwn(JOURNAL_CHOICES, row.decision)
+    && typeof row.reason === 'string' && row.reason.length <= 600
+    && typeof row.createdAt === 'string' && Number.isFinite(new Date(row.createdAt).getTime())
+    && (!row.checkpoint || journalDateInput(row.checkpoint)));
+}
+let journalRenderedState = null;
+function renderJournalDecisions() {
+  const list = document.getElementById('journal-decisions-list');
+  const ticker = document.getElementById('journal-ticker');
+  if (!list || !ticker) return;
+  const currentChoices = journalTrackedTickers();
+  const marker = currentChoices.join(',');
+  if (ticker.dataset.options !== marker) {
+    const previous = ticker.value;
+    ticker.innerHTML = currentChoices.length ? currentChoices.map(symbol => '<option value="' + escapeHtml(symbol) + '">' + escapeHtml(symbol) + '</option>').join('') : '<option value="">Add a holding or watchlist item first</option>';
+    ticker.dataset.options = marker;
+    if (currentChoices.includes(previous)) ticker.value = previous;
+  }
+  const checkpoint = document.getElementById('journal-checkpoint');
+  if (checkpoint) checkpoint.min = journalToday();
+  let entries;
+  try { entries = readJournalDecisions(); }
+  catch (_) { journalRenderedState = null; list.innerHTML = '<p>Decisions could not be read from this browser.</p>'; return; }
+  const renderState = JSON.stringify([journalStorageKey(), journalToday(), marker, entries]);
+  if (renderState === journalRenderedState) return;
+  journalRenderedState = renderState;
+  if (!entries.length) {
+    list.innerHTML = '<p>' + (currentChoices.length ? 'No decisions yet. Record what you plan to do and why.' : 'Add a holding or watchlist item to start recording decisions.') + '</p>';
+    return;
+  }
+  const today = journalToday();
+  list.innerHTML = entries.slice().sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(entry => {
+    const review = entry.checkpoint ? '<p class="' + (entry.checkpoint <= today ? 'pv-journal-due' : '') + '">' + (entry.checkpoint < today ? 'Review overdue' : entry.checkpoint === today ? 'Review due today' : 'Next review') + ' · ' + escapeHtml(journalDateLabel(new Date(entry.checkpoint + 'T12:00:00'))) + '</p>' : '';
+    return '<article class="pv-journal-entry"><div class="pv-journal-entry-top"><h3>' + escapeHtml(entry.ticker) + ' · ' + escapeHtml(JOURNAL_CHOICES[entry.decision]) + '</h3><span class="pv-journal-meta">' + escapeHtml(journalDateLabel(new Date(entry.createdAt))) + '</span></div>'
+      + '<p class="pv-journal-private">' + escapeHtml(entry.reason) + '</p>' + review + '<div class="pv-journal-actions"><button type="button" class="sh-btn" onclick="goDecide(\'' + entry.ticker + '\')">Open Decide</button><button type="button" class="sh-btn" onclick="removeJournalDecision(\'' + entry.id + '\')">Remove note</button></div></article>';
+  }).join('');
+}
+function openJournalDecision(value) {
+  const ticker = workspaceTicker(value);
+  if (window._currentTab !== 'exits') goTab('exits');
+  renderJournalDecisions();
+  const form = document.getElementById('journal-decision-form');
+  const input = document.getElementById('journal-ticker');
+  if (!journalStorageKey()) {
+    document.getElementById('journal-save-status').textContent = 'Your account has not loaded. Reload and try again.';
+    focusWorkspaceSection('journal-decisions');
+    return;
+  }
+  if (ticker && journalTrackedTickers().includes(ticker)) input.value = ticker;
+  if (!input.value) {
+    document.getElementById('journal-save-status').textContent = 'Add a holding or watchlist item before recording a decision.';
+    focusWorkspaceSection('journal-decisions');
+    return;
+  }
+  form.hidden = false;
+  document.getElementById('journal-save-status').textContent = '';
+  focusWorkspaceSection('journal-decisions');
+  input.focus({preventScroll:true});
+}
+function closeJournalDecision() {
+  const form = document.getElementById('journal-decision-form');
+  form.hidden = true;
+  focusWorkspaceSection('journal-decisions');
+}
+function recordJournalDecision(event) {
+  event.preventDefault();
+  const form = event.currentTarget, payload = new FormData(form);
+  const status = document.getElementById('journal-save-status');
+  const ticker = workspaceTicker(payload.get('ticker')), decision = String(payload.get('decision') || '');
+  const checkpoint = String(payload.get('checkpoint') || ''), reason = String(payload.get('reason') || '').trim();
+  const key = journalStorageKey();
+  if (!key || !journalTrackedTickers().includes(ticker) || !Object.hasOwn(JOURNAL_CHOICES, decision) || !reason || reason.length > 600 || (checkpoint && (!journalDateInput(checkpoint) || checkpoint < journalToday()))) {
+    status.textContent = 'Select a tracked ticker, enter your reason, and choose today or a future review date.';
+    return;
+  }
+  try {
+    const entries = readJournalDecisions(key);
+    entries.unshift({id:crypto.randomUUID(),ticker,decision,reason,checkpoint,createdAt:new Date().toISOString()});
+    localStorage.setItem(key, JSON.stringify(entries));
+  } catch (_) {
+    status.textContent = 'Could not save in this browser. Your draft is still here.';
+    return;
+  }
+  form.reset();
+  form.hidden = true;
+  renderJournalDecisions();
+  focusWorkspaceSection('journal-decisions');
+  status.textContent = 'Decision saved in this browser.';
+}
+function removeJournalDecision(id) {
+  const key = journalStorageKey();
+  if (!key || !window.confirm('Remove this decision note from this browser?')) return;
+  const status = document.getElementById('journal-save-status');
+  try {
+    localStorage.setItem(key, JSON.stringify(readJournalDecisions(key).filter(entry => entry.id !== id)));
+    renderJournalDecisions();
+    focusWorkspaceSection('journal-decisions');
+    status.textContent = 'Decision note removed from this browser.';
+  } catch (_) { status.textContent = 'Could not remove the decision note from this browser.'; }
+}
+window.addEventListener('storage', event => {
+  if (event.key && event.key === journalStorageKey() && window._currentTab === 'exits') renderJournalDecisions();
+});
 
 // ═══ ACTION LOG (behavioral ledger, P1) — detect book changes, log them, render the Journal timeline ═══
 // Auto-captures what you DID (opened/added/trimmed/closed) by diffing positions vs an in-session baseline,
@@ -5305,7 +5486,7 @@ function _actionRowHtml(a){
     : '<div style="margin-top:8px">'+Object.keys(_whySet).map(function(k){ return '<span onclick="actionSetWhy(\''+a.id+'\',\''+k+'\')" style="cursor:pointer;font:11px var(--mono);color:'+(k==='not_a_trade'?'var(--text3)':'var(--text2)')+';background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;display:inline-block;margin:0 4px 5px 0">'+_whySet[k]+'</span>'; }).join('')+'</div>';
   return '<div style="display:flex;gap:11px;padding:12px 0;border-top:1px solid var(--border)">'
     + '<div style="width:3px;border-radius:3px;background:'+t.c+';flex:none"></div>'
-    + '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><div style="min-width:0"><b style="font-family:var(--mono);color:'+t.c+';font-size:14px">'+escapeHtml(a.ticker)+'</b> <span style="font-size:13px;color:var(--text)">'+t.v+'</span> <span style="font-family:var(--mono);font-size:12px;color:var(--text2)">'+escapeHtml(size)+'</span></div><span style="font:11px var(--mono);color:var(--text3);white-space:nowrap">'+escapeHtml(when)+' <span onclick="actionDelete(\''+a.id+'\')" title="Remove this entry" style="cursor:pointer;color:var(--text3);padding:0 2px;font-size:14px;line-height:1">×</span></span></div>'+ctx+gradeHtml+why+'</div></div>';
+    + '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><div style="min-width:0"><b style="font-family:var(--mono);color:'+t.c+';font-size:14px">'+escapeHtml(a.ticker)+'</b> <span style="font-size:13px;color:var(--text)">'+t.v+'</span> <span class="priv-amt" style="font-family:var(--mono);font-size:12px;color:var(--text2)">'+escapeHtml(size)+'</span></div><span style="font:11px var(--mono);color:var(--text3);white-space:nowrap">'+escapeHtml(when)+' <span onclick="actionDelete(\''+a.id+'\')" title="Remove this entry" style="cursor:pointer;color:var(--text3);padding:0 2px;font-size:14px;line-height:1">×</span></span></div>'+ctx+gradeHtml+why+'</div></div>';
 }
 // Behavioral grade (Phase 2) — DETERMINISTIC, $0, computed from the belief snapshot stored on the action.
 // Discipline ≠ outcome: it judges whether the move FIT the conviction at the time, not whether it worked.
@@ -5464,11 +5645,6 @@ function renderAll() {
   safeRender(renderEarningsGrid, 'renderEarningsGrid');
   safeRender(renderWeeklyReview, 'renderWeeklyReview');
   safeRender(renderAiPortfolioReview, 'renderAiPortfolioReview');
-  // Auto-regenerate stale portfolio review (older than 24h) so the dashboard never shows outdated AI reads
-  if (portfolioReview && portfolioReview.generatedAt) {
-    var _prAge = Date.now() - new Date(portfolioReview.generatedAt).getTime();
-    if (_prAge > 24 * 60 * 60 * 1000 && positions.length > 0) setTimeout(generatePortfolioReview, 3000);
-  }
   safeRender(renderXrays, 'renderXrays');
   safeRender(renderIntelDesk, 'renderIntelDesk');
   safeRender(renderSentimentHub, 'renderSentimentHub');
@@ -5828,7 +6004,7 @@ async function lookupDecideTicker() {
     // Best available price: after-hours → pre-market → regular
     const price = q.postMarketPrice ?? q.preMarketPrice ?? q.price ?? null;
     const low52 = q.fiftyTwoWeekLow ?? null;
-    const analystTarget = q.suggestedEntry ?? q.targetMeanPrice ?? null;
+    const analystTarget = q.targetMeanPrice ?? null;
     const changePercent = q.changePercent ?? null;
 
     // RSI from quote response
@@ -6087,7 +6263,7 @@ async function lookupDecideTicker() {
     if (low52) { const el = document.getElementById('d-52low'); if (el) el.value = Number(low52).toFixed(2); }
     if (analystTarget) { const el = document.getElementById('d-analyst'); if (el) el.value = Number(analystTarget).toFixed(2); }
     const entryReasonEl = document.getElementById('d-entry-reason');
-    if (entryReasonEl) entryReasonEl.textContent = q.entryReason || '';
+    if (entryReasonEl) entryReasonEl.textContent = q.entryReason ? 'Technical entry setup: ' + q.entryReason : '';
 
     // Refill thesis/catalyst/exit/target from saved position or watchlist for this ticker
     const existingPos = positions.find(p => sentimentTickerBase(p.id) === sentimentTickerBase(ticker));
@@ -6099,16 +6275,9 @@ async function lookupDecideTicker() {
       if (exitEl && source.exitRule) exitEl.value = source.exitRule;
     }
     toggleThesisCheckBtn();
-    // "Realistic price target" is the SELL target (upside), distinct from the entry zone (buy).
-    // Only pre-fill it with analyst consensus when that's a genuine UPSIDE above the current price —
-    // a sell target at/below the current (or entry) price is nonsensical (the user's point). If the
-    // stock already trades above consensus, leave it blank for the user / ✦ AI Suggest to fill.
-    if (targetEl && !targetEl.value) {
-      const an = Number(analystTarget);
-      const bull = source && source.bull ? Number(source.bull) : NaN;
-      if (Number.isFinite(an) && Number.isFinite(price) && an > price) { targetEl.value = an.toFixed(2); targetEl.dataset.auto = '1'; }
-      else if (Number.isFinite(bull) && Number.isFinite(price) && bull > price) { targetEl.value = bull.toFixed(2); targetEl.dataset.auto = '1'; }
-    }
+    // Restore a saved user target. Analyst consensus remains a separate field.
+    const savedTarget = Number(source?.bull);
+    if (targetEl && Number.isFinite(savedTarget) && savedTarget > 0) targetEl.value = String(savedTarget);
 
     // Always show AI suggest button — thesis can always be refreshed with new info
     const suggestBtn = document.getElementById('d-ai-suggest-btn');
@@ -6257,18 +6426,6 @@ async function aiSuggestDecide() {
 
 // ============ THESIS CHECK (evidence-first contradiction analysis) ============
 // Only surface the "Test this thesis" button once there's an actual thesis to test.
-// Keep the price-target field in sync with the target you state in your thesis, so you only set it ONCE.
-// When the thesis names a $price (or "$X-Y" range → midpoint), mirror it into the field — matching exactly
-// what the engine grades (server prefers the thesis-stated target). If the thesis names no price, the field
-// is left for manual entry. Mirrors the server's parseThesisTarget regex.
-function syncTargetFromThesis() {
-  var th = document.getElementById('d-thesis'), tg = document.getElementById('d-target');
-  if (!th || !tg) return;
-  var m = String(th.value || '').match(/\$\s?(\d+(?:\.\d+)?)(?:\s?(?:[-–—]|to)\s?\$?\s?(\d+(?:\.\d+)?))?/);
-  if (!m) return; // no price in the thesis → leave the field alone
-  var v = m[2] ? (parseFloat(m[1]) + parseFloat(m[2])) / 2 : parseFloat(m[1]);
-  if (isFinite(v) && v > 0) { tg.value = Math.round(v * 100) / 100; tg.dataset.auto = '1'; }
-}
 function toggleThesisCheckBtn() {
   const t = (document.getElementById('d-thesis')?.value || '').trim();
   const w = document.getElementById('d-thesis-check-wrap');
@@ -6995,7 +7152,67 @@ async function runNexusSweep() {
 }
 
 // ============ OPPORTUNITY COST ============
-function ocPositionValue(p) { return (p.price > 0 ? p.price : 0) * (p.shares || 0); }
+function ocCurrency(item) {
+  const currency = String(item?.currency || '').toUpperCase();
+  return currency === 'USD' || currency === 'CAD' ? currency : null;
+}
+
+function ocMoney(amount, currency) {
+  return new Intl.NumberFormat('en-CA', { style: 'currency', currency, currencyDisplay: 'code' }).format(amount);
+}
+
+function ocPositionValue(p) {
+  const price = Number(p?.price);
+  const shares = Number(p?.shares);
+  return Number.isFinite(price) && price > 0 && Number.isFinite(shares) && shares > 0 ? price * shares : 0;
+}
+
+function ocQuoteTimestamp(quote) {
+  // Use the timestamp attached to this particular price, never the retrieval time.
+  const value = quote?.timestamp;
+  if (value == null || value === '') return null;
+  const numeric = Number(value);
+  const time = Number.isFinite(numeric) ? (numeric < 1e12 ? numeric * 1000 : numeric) : Date.parse(value);
+  const now = Date.now();
+  return Number.isFinite(time) && time > now - 5 * 86400000 && time < now + 300000 ? time : null;
+}
+
+function ocQuoteTime(timestamp) {
+  return new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto' }).format(timestamp) + ' ET';
+}
+
+function ocMakeScenario(from, into, amount, quantity, fx) {
+  if (!ocCurrency(from) || !ocCurrency(into) || ![from.price, into.price, amount, quantity].every(v => Number.isFinite(v) && v > 0)) return null;
+  const fromCurrency = ocCurrency(from);
+  const intoCurrency = ocCurrency(into);
+  const capacity = from.price * quantity;
+  if (amount > capacity + .005) return { error: 'The requested amount exceeds the holding value (' + ocMoney(capacity, fromCurrency) + ').' };
+  if (fromCurrency !== intoCurrency && (!(fx?.price > 0) || !Number.isFinite(fx.price) || !ocQuoteTimestamp(fx))) {
+    return { error: 'No recent dated USD/CAD exchange rate is available. Try the comparison again later.' };
+  }
+  const freed = Math.min(amount, capacity);
+  const converted = fromCurrency === intoCurrency ? freed : fromCurrency === 'USD' ? freed * fx.price : freed / fx.price;
+  const nextQuantity = converted / into.price;
+  return { sharesToSell:freed / from.price, freed, converted, nextQuantity, fromCurrency, intoCurrency, fx:fromCurrency !== intoCurrency ? fx : null };
+}
+
+async function ocFetchQuotes(symbols) {
+  const unique = [...new Set(symbols.filter(Boolean))];
+  if (!unique.length) return [];
+  const response = await fetch('/api/prices?symbols=' + encodeURIComponent(unique.join(',')), { cache:'no-store' });
+  if (!response.ok) throw new Error('Prices are temporarily unavailable.');
+  const data = await response.json();
+  return Array.isArray(data.prices) ? data.prices : [];
+}
+
+function ocFindQuote(rows, symbols, currency) {
+  const usable = row => Number.isFinite(row.price) && row.price > 0 && ocQuoteTimestamp(row);
+  for (const symbol of symbols) {
+    const row = rows.find(q => q.symbol === symbol && usable(q) && ocCurrency(q) && (!currency || ocCurrency(q) === currency));
+    if (row) return row;
+  }
+  return null;
+}
 
 function populateOCSelectors() {
   const fromSel = document.getElementById('oc-from');
@@ -7014,6 +7231,15 @@ function ocFromChanged() {
   const id = document.getElementById('oc-from')?.value;
   const info = document.getElementById('oc-from-info');
   const p = positions.find(x => x.id === id);
+  const amount = document.getElementById('oc-amount');
+  const currency = ocCurrency(p);
+  const label = document.getElementById('oc-amount-label');
+  if (label) label.textContent = currency ? 'Amount to free up (' + currency + ')' : 'Amount in the holding’s currency';
+  if (amount) {
+    if (amount.dataset.holding && amount.dataset.holding !== id) amount.value = '';
+    amount.dataset.holding = id || '';
+    delete amount.dataset.trimFraction;
+  }
   if (!p || !info) { if (info) info.textContent = ''; ocRecompute(); return; }
   const val = ocPositionValue(p);
   const pnl = p.avg > 0 ? (p.price - p.avg) / p.avg * 100 : null;
@@ -7028,98 +7254,110 @@ function ocSetTrim(frac) {
   const p = positions.find(x => x.id === id);
   if (!p) { alert('Pick a holding to trim first.'); return; }
   const amtEl = document.getElementById('oc-amount');
-  if (amtEl) amtEl.value = Math.round(ocPositionValue(p) * frac);
+  if (amtEl) {
+    amtEl.value = (ocPositionValue(p) * frac).toFixed(2);
+    amtEl.dataset.trimFraction = String(frac);
+  }
   ocRecompute();
 }
 
 function ocRecompute() {
   const into = (document.getElementById('oc-into')?.value || '').trim().toUpperCase();
-  const amt = parseFloat(document.getElementById('oc-amount')?.value || '');
   const info = document.getElementById('oc-into-info');
-  if (!info) return;
-  if (!into || !Number.isFinite(amt) || amt <= 0) { info.textContent = ''; return; }
-  let price = null;
-  const ip = positions.find(x => x.id === into); if (ip && ip.price > 0) price = ip.price;
-  if (price === null) { const iw = watchlist.find(w => w.ticker === into); if (iw && iw.current > 0) price = iw.current; }
-  if (price !== null && price > 0) {
-    const sh = amt / price;
-    info.innerHTML = `≈ <strong>${sh.toFixed(sh < 10 ? 2 : 0)}</strong> ${isCryptoSymbol(into)?'coins':'shares'} of ${escapeHtml(into)} at $${Number(price).toFixed(2)}`;
-  } else {
-    info.textContent = `Price for ${into} will be fetched when you compare.`;
-  }
-}
-
-async function ocResolveInto(ticker) {
-  const ip = positions.find(x => x.id === ticker); if (ip && ip.price > 0) return { price: ip.price, name: ip.name, thesis: ip.thesis, catalyst: ip.catalyst, currency: ip.currency, exchange: ip.exchange };
-  const iw = watchlist.find(w => w.ticker === ticker); if (iw && iw.current > 0) return { price: iw.current, name: iw.name, thesis: iw.thesis, catalyst: iw.catalyst, currency: iw.currency, exchange: iw.exchange };
-  try {
-    const res = await fetch('/api/performance?symbols=' + encodeURIComponent(ticker), { cache: 'no-store' });
-    if (res.ok) { const d = await res.json(); const row = (d.performance || [])[0]; if (row) { const px = row.currentPrice || row.current; if (px > 0) return { price: px, name: row.name }; } }
-  } catch (e) {}
-  return null;
+  if (info) info.textContent = into ? 'Compare to check dated quotes, currencies and the quantity this scenario would cover.' : '';
 }
 
 async function runOpportunityCost() {
   const fromId = document.getElementById('oc-from')?.value;
   const into = (document.getElementById('oc-into')?.value || '').trim().toUpperCase();
-  const amt = parseFloat(document.getElementById('oc-amount')?.value || '');
+  const amount = document.getElementById('oc-amount');
+  const amt = Number(amount?.value);
+  const trimFraction = Number(amount?.dataset.trimFraction);
   const resultEl = document.getElementById('oc-result');
   const btn = document.getElementById('oc-run-btn');
   const p = positions.find(x => x.id === fromId);
   if (!p) { alert('Select a holding to move capital FROM.'); return; }
   if (!into) { alert('Enter a ticker to move capital INTO.'); return; }
   if (into === p.id) { alert('Pick a different destination than the holding you are trimming.'); return; }
-  if (!Number.isFinite(amt) || amt <= 0) { alert('Enter how much capital to free up.'); return; }
+  if ((!Number.isFinite(amt) || amt <= 0) && !(trimFraction > 0 && trimFraction <= 1)) { alert('Enter how much capital to free up.'); return; }
+  const fromCurrency = ocCurrency(p);
+  if (!fromCurrency) { alert('Set the holding currency to USD or CAD before comparing.'); return; }
   if (btn) { btn.disabled = true; btn.textContent = 'Comparing…'; }
-  if (resultEl) resultEl.innerHTML = `<div class="panel-sub" style="text-align:center;padding:10px">Weighing ${escapeHtml(p.id)} vs ${escapeHtml(into)}…</div>`;
+  const showError = message => {
+    if (resultEl) resultEl.innerHTML = '<div class="dwarn" style="display:block;margin:0">' + escapeHtml(message) + '</div>';
+  };
+  if (resultEl) resultEl.textContent = 'Checking dated quotes for ' + p.id + ' and ' + into + '…';
   try {
-    const intoData = await ocResolveInto(into);
-    if (!intoData) { if (resultEl) resultEl.innerHTML = `<div class="dwarn" style="display:block;margin:0">Couldn't fetch a price for ${escapeHtml(into)} — check the ticker.</div>`; return; }
-    const sharesToSell = amt / p.price;
-    const realizedPnl = p.avg > 0 ? sharesToSell * (p.price - p.avg) : null;
+    const savedInto = positions.find(x => x.id === into) || watchlist.find(w => w.ticker === into);
+    const fromSymbols = priceSymbolCandidates(p);
+    const intoSymbols = savedInto ? priceSymbolCandidates(savedInto) : [into];
+    const rows = await ocFetchQuotes([...fromSymbols, ...intoSymbols, 'USDCAD=X']);
+    const fromQuote = ocFindQuote(rows, fromSymbols, fromCurrency);
+    const intoQuote = ocFindQuote(rows, intoSymbols, ocCurrency(savedInto));
+    if (!fromQuote || !intoQuote) { showError('Recent dated quotes in the expected currencies were unavailable. Check the ticker, exchange suffix and currency.'); return; }
+    if (fromQuote.symbol === intoQuote.symbol) { showError('Both selections resolve to the same listing.'); return; }
+    const fx = rows.find(q => q.symbol === 'USDCAD=X' && Number.isFinite(q.price) && q.price > 0 && ocQuoteTimestamp(q));
+    const quantity = Number(p.shares);
+    const requested = trimFraction > 0 && trimFraction <= 1 ? trimFraction * fromQuote.price * quantity : amt;
+    const scenario = ocMakeScenario(fromQuote, intoQuote, requested, quantity, fx);
+    if (!scenario || scenario.error) { showError(scenario?.error || 'Enter a valid holding amount and choose two supported currencies.'); return; }
+    const intoCurrency = scenario.intoCurrency;
+    const realizedPnl = Number(p.avg) > 0 ? scenario.sharesToSell * (fromQuote.price - Number(p.avg)) : null;
     const body = {
-      from: { ticker: p.id, name: p.name, price: p.price, currency: p.currency, exchange: p.exchange, xrayScore: (xrayCache[p.id] ? xrayCache[p.id].score : null), liveSignals: momentumSignalSummary(p.id), thesis: p.thesis, catalyst: p.catalyst, thesisStatus: (thesisStatusCache[p.id] ? thesisStatusCache[p.id].status : null) },
-      into: { ticker: into, name: intoData.name, price: intoData.price, currency: intoData.currency, exchange: intoData.exchange, xrayScore: (xrayCache[into] ? xrayCache[into].score : null), liveSignals: momentumSignalSummary(into), thesis: intoData.thesis, catalyst: intoData.catalyst, thesisStatus: (thesisStatusCache[into] ? thesisStatusCache[into].status : null) },
-      freedCapital: amt, sharesToSell, realizedPnl, investorProfile: getInvestorProfile()
+      from: { ticker: p.id, name: p.name, price: fromQuote.price, currency: fromCurrency, exchange: p.exchange, xrayScore: xrayCache[p.id]?.score ?? null, liveSignals: momentumSignalSummary(p.id), thesis: p.thesis, catalyst: p.catalyst, thesisStatus: thesisStatusCache[p.id]?.status ?? null },
+      into: { ticker: into, name: savedInto?.name, price: intoQuote.price, currency: intoCurrency, exchange: savedInto?.exchange, xrayScore: xrayCache[into]?.score ?? null, liveSignals: momentumSignalSummary(into), thesis: savedInto?.thesis, catalyst: savedInto?.catalyst, thesisStatus: thesisStatusCache[into]?.status ?? null },
+      freedCapital: scenario.freed, sharesToSell: scenario.sharesToSell, realizedPnl, investorProfile: getInvestorProfile()
     };
-    const res = await fetch('/api/opportunity-cost', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json();
-    if (!res.ok || data.error) { if (resultEl) resultEl.innerHTML = `<div class="dwarn" style="display:block;margin:0">${escapeHtml(data.error || 'Comparison failed.')}</div>`; return; }
-    renderOCResult(data, amt, intoData.price);
+    const res = await fetch('/api/opportunity-cost', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+    const data = await safeJson(res);
+    // A response for an earlier edit should never replace the current scenario.
+    if (document.getElementById('oc-from')?.value !== fromId ||
+        document.getElementById('oc-into')?.value.trim().toUpperCase() !== into ||
+        Number(amount?.value) !== amt ||
+        String(amount?.dataset.trimFraction || '') !== String(Number.isFinite(trimFraction) ? trimFraction : '')) return;
+    if (!res.ok || !data?.from || !data?.into || data.error) { showError(data?.error || 'Comparison failed.'); return; }
+    renderOCResult(data, scenario, fromQuote, intoQuote);
   } catch (e) {
-    if (resultEl) resultEl.innerHTML = `<div class="dwarn" style="display:block;margin:0">${escapeHtml(e?.message || 'Comparison failed.')}</div>`;
+    showError(e?.message || 'Comparison failed.');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Compare Opportunity Cost'; }
   }
 }
 
-function renderOCResult(data, freed, intoPrice) {
+function renderOCResult(data, scenario, fromQuote, intoQuote) {
   const resultEl = document.getElementById('oc-result');
   if (!resultEl) return;
   const lean = (data.lean || 'neutral').toLowerCase();
-  const sh = intoPrice > 0 ? freed / intoPrice : null;
+  const sh = scenario.nextQuantity;
+  const unit = isCryptoSymbol(data.into.ticker) ? 'coins' : 'shares';
+  const sourceTime = ocQuoteTime(ocQuoteTimestamp(fromQuote));
+  const destinationTime = ocQuoteTime(ocQuoteTimestamp(intoQuote));
+  const fxNote = scenario.fx
+    ? ' · FX: 1 USD = ' + scenario.fx.price.toFixed(4) + ' CAD (' + ocQuoteTime(ocQuoteTimestamp(scenario.fx)) + ')'
+    : '';
   const upStr = u => (u === null || u === undefined) ? '—' : `<span style="color:${u>=0?'var(--green)':'var(--red)'}">${u>=0?'+':''}${u}%</span>`;
-  const tgtStr = v => (v ? '$' + Number(v).toFixed(2) : '—');
+  const tgtStr = (v,currency) => Number.isFinite(Number(v)) && Number(v) > 0 ? ocMoney(Number(v),currency) : '—';
   const tBadge = d2 => { if (!d2.thesisStatus) return ''; const m = thesisStatusMeta(d2.thesisStatus); return `<span title="Thesis-check verdict" style="background:${m.c};color:#04140b;padding:1px 6px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.03em">${m.label.toUpperCase()}</span>`; };
-  const card = (d2, win, tag) => `<div class="oc-card${win?' oc-win':''}">
+  const card = (d2, win, tag, currency) => `<div class="oc-card${win?' oc-win':''}">
     <div class="oc-card-hdr"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="tk">${escapeHtml(d2.ticker)}</span>${tBadge(d2)}</span><span class="oc-card-tag">${tag}</span></div>
-    <div class="oc-metric"><span class="l">Price</span><span class="v">${d2.price?'$'+Number(d2.price).toFixed(2):'—'}</span></div>
-    <div class="oc-metric"><span class="l">Realistic target</span><span class="v">${tgtStr(d2.target)}</span></div>
+    <div class="oc-metric"><span class="l">Price</span><span class="v">${tgtStr(d2.price,currency)}</span></div>
+    <div class="oc-metric"><span class="l">Realistic target</span><span class="v">${tgtStr(d2.target,currency)}</span></div>
     <div class="oc-metric"><span class="l">Upside</span><span class="v">${upStr(d2.upside)}</span></div>
-    ${d2.analyst?`<div class="oc-metric"><span class="l">Analyst</span><span class="v">$${Number(d2.analyst).toFixed(2)}</span></div>`:''}
+    ${d2.analyst?`<div class="oc-metric"><span class="l">Analyst</span><span class="v">${tgtStr(d2.analyst,currency)}</span></div>`:''}
     <div class="oc-read">${escapeHtml(d2.read||'')}</div>
   </div>`;
   const leanLabel = {reallocate:'Lean: reallocate', stay:'Lean: stay put', split:'Lean: split / starter', tooclose:'Too close to call'}[lean] || 'Verdict';
   const leanColor = lean==='reallocate'?'var(--green)':lean==='stay'?'var(--yellow)':'var(--text)';
   resultEl.innerHTML = `
-    <div style="font-size:10px;color:var(--text3);margin-bottom:7px">Trimming frees ~$${Math.round(freed).toLocaleString('en')}${sh!==null?` → ≈ ${sh.toFixed(sh<10?2:0)} sh of ${escapeHtml(data.into.ticker)}`:''}</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:7px">The trim frees ${ocMoney(scenario.freed,scenario.fromCurrency)} gross${scenario.fx?' ('+ocMoney(scenario.converted,scenario.intoCurrency)+')':''}, roughly ${sh.toLocaleString('en-CA',{maximumFractionDigits:unit==='coins'?6:3})} ${unit} of ${escapeHtml(data.into.ticker)} before fees and taxes.</div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:7px">Quotes observed: source ${sourceTime} · destination ${destinationTime}${fxNote}</div>
     <div class="oc-grid">
-      ${card(data.from, lean==='stay', 'FROM · trim')}
-      ${card(data.into, lean==='reallocate', 'INTO · buy')}
+      ${card(data.from, lean==='stay', 'FROM · trim',scenario.fromCurrency)}
+      ${card(data.into, lean==='reallocate', 'INTO · buy',scenario.intoCurrency)}
     </div>
     ${ocScoresHtml(data.from, data.into)}
     <div class="oc-verdict"><span style="color:${leanColor};font-weight:700">${leanLabel}.</span> ${escapeHtml(data.verdict||'')}</div>
-    <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5">Targets: ${data.from.target ? escapeHtml(data.from.ticker) + ' realistic $' + Number(data.from.target).toFixed(2) : '—'} · ${data.into.target ? escapeHtml(data.into.ticker) + ' realistic $' + Number(data.into.target).toFixed(2) : '—'}. Sub-scores weighted equally (thesis, catalyst, momentum, risk). Targets come from your saved thesis or AI-generated estimates — verify before acting. This is a framework, not a recommendation.</div>`;
+    <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5">Targets: ${data.from.target ? escapeHtml(data.from.ticker) + ' realistic ' + tgtStr(data.from.target,scenario.fromCurrency) : '—'} · ${data.into.target ? escapeHtml(data.into.ticker) + ' realistic ' + tgtStr(data.into.target,scenario.intoCurrency) : '—'}. Sub-scores weighted equally (thesis, catalyst, momentum, risk). Targets come from your saved thesis or AI-generated estimates — verify before acting. This is a framework, not a recommendation.</div>`;
 }
 
 // The visible "why" — component scores behind the verdict, so a lower-upside winner is auditable.
@@ -7480,10 +7718,11 @@ function _sizeFromInputs(){
   var stop  = parseFloat((document.getElementById('size-stop') || {}).value) || 0;
   var cash  = parseFloat((document.getElementById('size-portfolio') || {}).value) || 0;
   var riskPct = parseFloat((document.getElementById('size-riskpct') || {}).value) || 0;
-  if (!(price > 0) || !(stop > 0) || stop >= price) return { ok:false, reason:'inputs' };
-  if (!(cash > 0)) return { ok:false, reason:'cash' };
+  if (!Number.isFinite(price) || !Number.isFinite(stop) || !(price > 0) || !(stop > 0) || stop >= price) return { ok:false, reason:'inputs' };
+  if (!Number.isFinite(cash) || !(cash > 0)) return { ok:false, reason:'cash' };
   var riskPerShare = price - stop;
-  var sharesByRisk = riskPct > 0 ? Math.floor((cash * riskPct / 100) / riskPerShare) : Infinity;
+  if (!(riskPct > 0) || riskPct > 100 || !Number.isFinite(riskPct)) return { ok:false, reason:'risk' };
+  var sharesByRisk = Math.floor((cash * riskPct / 100) / riskPerShare);
   var sharesByCash = Math.floor(cash / price);
   var capped = sharesByRisk > sharesByCash;
   var shares = Math.max(0, Math.min(sharesByRisk, sharesByCash));
@@ -7497,6 +7736,10 @@ function runSizingCalculator() {
   const r = _sizeFromInputs();
   if (r.reason === 'cash') {
     result.innerHTML = '<div class="brief-item"><strong>Enter your cash to deploy</strong><p>Fill in how much you actually have to invest above — the calculator works out the share count for your risk, and never goes above what you can afford.</p></div>';
+    return;
+  }
+  if (r.reason === 'risk') {
+    result.innerHTML = '<div class="brief-item"><strong>Set a positive risk limit</strong><p>Enter a percentage above zero and up to 100%. A zero risk limit allocates no shares.</p></div>';
     return;
   }
   if (!r.ok) {
@@ -7551,6 +7794,85 @@ function renderCountdowns() {
 // by position size, imminent catalysts on holdings, your own sell/exit rules) into ONE deterministic
 // ranked list. Transparent by design: each item carries its reason + score so it can be explained later.
 // No AI in the ranking — facts rank facts (evidence hierarchy). Returns the single top reason per ticker.
+
+let pvReviewTicker = '';
+function pvChooseReview(ticker) {
+  pvReviewTicker = workspaceTicker(ticker);
+  renderTodayDesk();
+  document.querySelector('.pv-review-option[aria-pressed=true]')?.focus({ preventScroll:true });
+}
+function pvReviewDate(value) {
+  const date = value ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined, { month:'short', day:'numeric' }) : '';
+}
+function renderTodayDesk(ranked = rankAttention()) {
+  const host = document.getElementById('pv-today-desk');
+  if (!host) return;
+  const holdings = positions.filter(p => workspaceTicker(p.id));
+  if (!holdings.length) {
+    host.innerHTML = '<div class="pv-empty-desk"><h2>Start with your first holding</h2><p>Add the reason you own it so Today can surface evidence worth a review.</p><div class="pv-actions"><button class="pv-primary" type="button" onclick="openModal(\'position\')">Add position</button><button type="button" onclick="goTab(\'xray\')">Research a ticker</button></div></div>';
+    return;
+  }
+  const byTicker = new Map(holdings.map(p => [p.id, p]));
+  const rankByTicker = new Map(ranked.map(entry => [entry.ticker, entry]));
+  const ordered = [...new Set([...ranked.map(entry => entry.ticker).filter(t => byTicker.has(t)), ...byTicker.keys()])];
+  const visible = ordered.slice(0, 8);
+  if (!visible.includes(pvReviewTicker)) pvReviewTicker = visible[0];
+  const ticker = pvReviewTicker;
+  const position = byTicker.get(ticker);
+  const cached = thesisStatusCache[ticker];
+  const row = rankByTicker.get(ticker);
+  const meta = cached?.status ? thesisStatusMeta(cached.status) : null;
+  const headline = row ? row.reason.charAt(0).toUpperCase() + row.reason.slice(1) : 'Review the thesis';
+  const note = cached?.scorecard?.criticalUnknown || cached?.summary || '';
+  const supports = (cached?.points || []).filter(x => /support/i.test(x?.effect ?? '') && x?.evidence).slice(0, 2);
+  const challenges = (cached?.points || []).filter(x => /weaken|contradict/i.test(x?.effect ?? '') && x?.evidence).slice(0, 2);
+  const notes = (label, items) => items.length ? '<details class="pv-review-note"><summary>' + label + '</summary>'
+    + items.map(x => '<p>' + escapeHtml(stripMd(x.evidence)) + '</p>').join('') + '</details>' : '';
+  const dateItems = [
+    ['Thesis saved', pvReviewDate(position._thesisDate)],
+    ['Thesis checked', pvReviewDate(cached?.checkedAt)],
+    ['Next scheduled event', (() => {
+      const d = getCatalystSchedule()[ticker]?.date;
+      return d && new Date(d).getTime() > Date.now() ? pvReviewDate(d) : '';
+    })()],
+  ].filter(([,date]) => date);
+  const timeline = dateItems.length ? '<ol class="pv-review-timeline">' + dateItems.map(([label,date]) => '<li><b>' + escapeHtml(date) + '</b>' + label + '</li>').join('') + '</ol>' : '';
+  const evidence = '<h2>Thesis check</h2>'
+    + (note ? '<p>' + escapeHtml(stripMd(note).slice(0, 430)) + '</p>' : '<p>No thesis check is saved for this holding.</p>')
+    + (note || supports.length || challenges.length ? '<p class="pv-desk-kicker">NEXUS interpretation</p>' : '')
+    + notes('What supports it', supports) + notes('What challenges it', challenges)
+    + '<div class="pv-actions"><button type="button" onclick="openTickerWorkspace(\'xray\', pvReviewTicker)">Open sources in X-Ray</button></div>';
+  const queue = visible.map(t => '<button class="pv-review-option" type="button" data-review-ticker="' + escapeHtml(t) + '" aria-pressed="' + (t === ticker) + '"><b>' + escapeHtml(t) + '</b><span>'
+    + escapeHtml(rankByTicker.get(t)?.reason || byTicker.get(t).name || 'Held position') + '</span></button>').join('');
+  const sheet = document.getElementById('pv-today-evidence-body');
+  if (sheet && !document.getElementById('pv-today-evidence').open) sheet.innerHTML = evidence;
+  host.innerHTML = '<div class="pv-desk"><aside class="pv-desk-queue"><h2>Review queue</h2>' + queue + (ordered.length > visible.length ? '<div class="pv-actions"><button type="button" onclick="goTab(\'portfolio\')">View all holdings</button></div>' : '') + '</aside>'
+    + '<section class="pv-desk-review"><div class="pv-desk-kicker">' + escapeHtml(ticker + ' · ' + (position.name || 'Position')) + '</div>'
+    + (meta ? '<div class="pv-review-state" style="color:' + meta.c + '">' + escapeHtml(meta.label) + '</div>' : '')
+    + '<h2 class="pv-desk-lead">' + escapeHtml(headline) + '</h2>'
+    + (position.thesis ? '<details class="pv-review-note"><summary>Saved thesis</summary><p>' + escapeHtml(position.thesis) + '</p></details>' : '')
+    + timeline
+    + '<div class="pv-desk-mobile pv-actions"><button type="button" data-open-today-evidence>Review thesis evidence</button></div>'
+    + '<div class="pv-actions"><button type="button" class="pv-primary" onclick="goDecide(pvReviewTicker)">Open in Decide</button>'
+    + (typeof openJournalDecision === 'function' ? '<button type="button" onclick="openJournalDecision(pvReviewTicker)">Record decision</button>' : '<button type="button" onclick="goTab(\'exits\')">Open Journal</button>')
+    + '</div></section><aside class="pv-desk-evidence">' + evidence + '</aside></div>';
+}
+document.getElementById('pv-today-desk').addEventListener('click', event => {
+  const option = event.target.closest('[data-review-ticker]');
+  if (option) pvChooseReview(option.dataset.reviewTicker);
+  if (event.target.closest('[data-open-today-evidence]')) document.getElementById('pv-today-evidence').showModal();
+});
+document.getElementById('pv-workspace-search').addEventListener('submit', event => {
+  event.preventDefault();
+  const field = document.getElementById('pv-workspace-ticker');
+  const ticker = workspaceTicker(field.value);
+  field.setCustomValidity(ticker ? '' : 'Enter a ticker such as MSFT or XEQT.TO.');
+  if (!ticker) { field.reportValidity(); return; }
+  openTickerWorkspace('xray', ticker);
+});
+document.getElementById('pv-workspace-ticker').addEventListener('input', event => event.target.setCustomValidity(''));
+
 function rankAttention() {
   const book = portfolioCadValue() || 1;
   const nx = window._nexusMemory;
@@ -7565,8 +7887,8 @@ function rankAttention() {
     const t = nxBy[p.id];
     if (t && (t.status === 'contradicted' || t.status === 'unsupported')) push(p.id, 100 + Math.abs(t.delta || 0) * 4, `thesis ${t.status}`, 'red', 'NEXUS verdict');
     if (t && t.delta != null && t.delta < -0.3) push(p.id, 80 + Math.abs(t.delta) * 4, `thesis weakening (${t.delta.toFixed(1)})`, 'red', 'NEXUS · vs last check');
-    if (pct <= -15) push(p.id, 50 + Math.min(35, Math.abs(pct)) * (0.5 + w), `down ${pct.toFixed(0)}% — re-check the thesis`, 'red', (w * 100).toFixed(0) + '% of book');
-    if (pct >= 100) push(p.id, 60 + w * 20, `up ${pct.toFixed(0)}% — your rule says trim 25%`, 'amber', 'double rule');
+    if (pct <= -15) push(p.id, 50 + Math.min(35, Math.abs(pct)) * (0.5 + w), `down ${Math.abs(pct).toFixed(0)}% — review the thesis`, 'red', (w * 100).toFixed(0) + '% of book');
+    if (pct >= 100) push(p.id, 60 + w * 20, `up ${pct.toFixed(0)}% — review your exit plan`, 'amber', 'position return');
     if (p.status === 'binary') push(p.id, 45, 'binary — pre-plan both outcomes', 'amber', '');
     if (!p.exit || p.exit.length < 20) push(p.id, 28, 'no exit plan set', 'gray', '');
   });
@@ -7579,7 +7901,7 @@ function rankAttention() {
     push(c.ticker || (c.title || 'catalyst'), (owned ? 70 : 48) + (21 - days), `${c.title || 'catalyst'} — ${countdownText(c.date).text}`, days < 7 ? 'amber' : 'info', owned ? 'you hold this' : 'on watch');
   });
   watchlist.forEach(w => {
-    if (w.analyst && w.current > w.analyst * 1.1) push(w.ticker, 40, 'above analyst target — avoid chasing', 'green', ((w.current - w.analyst) / w.analyst * 100).toFixed(0) + '% above');
+    if (w.analyst && w.current > w.analyst * 1.1) push(w.ticker, 40, 'above analyst target — review the assumptions', 'green', ((w.current - w.analyst) / w.analyst * 100).toFixed(0) + '% above');
   });
 
   const best = {};
@@ -7893,8 +8215,10 @@ function renderDashboardHero() {
     const status = reqRet <= 0.12 ? 'On pace' : reqRet <= 0.25 ? 'Ambitious' : reqRet <= 0.60 ? 'Behind pace' : 'Far behind';
     const req = pY > 100 ? '>100%/yr' : '~' + pY.toFixed(0) + '%/yr'; // cap absurd values (tiny base over short horizon)
     mission = { cls, status, req, target: `to reach ${cs}${fmtK(goal)} ${_by}` };
-  } else if (goal > 0 && _deadlineMs && _yearsLeft <= 0.05) {
+  } else if (goal > 0 && _deadlineMs && _deadlineMs <= Date.now()) {
     mission = { cls: '', status: 'Deadline passed', req: '—', target: 'set a new target in Settings' };
+  } else if (goal > 0 && _deadlineMs > Date.now() && _yearsLeft <= 0.05) {
+    mission = { cls: '', status: 'Deadline approaching', req: '—', target: _by };
   } else if (goal > 0 && !_deadlineMs) {
     mission = { cls: '', status: 'No deadline', req: '—', target: 'add a target date in Settings to track pace' };
   }
@@ -7910,7 +8234,9 @@ function renderDashboardHero() {
 
   // Ranking Engine → one ranked "Needs attention" list (replaces the old scattered Act Now zone).
   const tierColor = { red: 'var(--red)', amber: 'var(--gold,#e0a500)', info: 'var(--blue)', green: 'var(--green)', gray: 'var(--text3)' };
-  const attn = rankAttention().slice(0, 6);
+  const ranked = rankAttention();
+  renderTodayDesk(ranked);
+  const attn = ranked.slice(0, 6);
   const attnHtml = attn.length
     ? attn.map((a, i) => {
         const click = /^[A-Z0-9.\-]{1,12}$/.test(a.ticker || '');
@@ -7991,13 +8317,15 @@ function renderDashboardHero() {
         const tk = c.ticker ? escapeHtml(c.ticker) : '';
         const title = escapeHtml(c.title || c.label || 'catalyst');
         const click = /^[A-Z0-9.\-]{1,12}$/.test((c.ticker || '').toString());
-        return `<div class="dd-tl-item"${click ? ` onclick="attentionDrill('${c.ticker}')" style="cursor:pointer"` : ''}><div class="dd-tl-when">${escapeHtml(when)}</div><div class="dd-tl-body"><b>${tk}</b>${tk ? ' — ' : ''}${title}<div class="dd-tl-tag">${isDated(c) ? 'scheduled' : (c.impact === 'high' ? 'high impact' : 'event-based')}</div></div></div>`;
+        return `<div class="dd-tl-item"${click ? ` onclick="attentionDrill('${c.ticker}')" style="cursor:pointer"` : ''}><div class="dd-tl-when">${escapeHtml(when)}</div><div class="dd-tl-body"><b>${tk}</b>${tk ? ' — ' : ''}${title}<div class="dd-tl-tag">${isDated(c) ? 'scheduled' : 'date unconfirmed'}</div></div></div>`;
       }).join('')
     : '<div class="dash-zone-empty">No catalysts tracked yet.</div>';
 
   // Accurate-or-nothing: the dollar figures + goal gauge show NOTHING until the first live price fetch
   // lands this session (never a stale cached total), then IGNITE from 0 → the live numbers together.
-  const priced = _pricesFetchedOnce || !positions.length;
+  const quoteCoverage = summarizePositionQuotes();
+  const priced = (_pricesFetchedOnce && !quoteCoverage.unavailable) || !positions.length;
+  const totalsLabel = quoteCoverage.recent < quoteCoverage.total ? 'Last-known value' : 'Total value';
   const justPriced = priced && !_dashWasPriced;     // first render with live prices available
   _dashWasPriced = priced;
   const igniteNow = priced && (_dashAnimate || justPriced); // sweep + count up on entry OR when price lands
@@ -8035,8 +8363,8 @@ function renderDashboardHero() {
       </div>
       <div class="dd-r">
         <div class="dd-card dd-val">
-          <div><div class="dd-lbl">Total value</div><div class="dd-val-big">${valBig}</div></div>
-          <div style="text-align:right"><div class="dd-lbl">Total P&L</div><div class="dd-val-big" style="font-size:20px;color:${pl >= 0 ? 'var(--green)' : 'var(--red)'}">${plBig}</div></div>
+          <div><div class="dd-lbl">${totalsLabel}</div><div class="dd-val-big priv-amt">${valBig}</div><div class="small muted">${escapeHtml(quoteCoverageText(quoteCoverage))}</div></div>
+          <div style="text-align:right"><div class="dd-lbl">Total P&L</div><div class="dd-val-big priv-amt" style="font-size:20px;color:${pl >= 0 ? 'var(--green)' : 'var(--red)'}">${plBig}</div></div>
         </div>
         <div class="dd-kpis">
           <div class="dd-kpi dd-kpi-click" title="View winners in Portfolio" onclick="goTab('portfolio');setPortfolioFilter('winners')"><div class="dd-kpi-l">Winners</div><div class="dd-kpi-v" style="color:var(--green)">${winners}</div></div>
@@ -8044,9 +8372,9 @@ function renderDashboardHero() {
           <div class="dd-kpi"><div class="dd-kpi-l">Progress</div><div class="dd-kpi-v">${pctHtml}</div></div>
         </div>
         <div class="dd-card dd-prog">
-          <div class="dd-prog-head"><span>Progress to ${cs}${goal.toLocaleString('en')} ${goalCcy}</span><span style="color:var(--text3)">${progAmt}</span></div>
+          <div class="dd-prog-head"><span>Progress to <span class="priv-amt">${cs}${goal.toLocaleString('en')} ${goalCcy}</span></span><span class="priv-amt" style="color:var(--text3)">${progAmt}</span></div>
           <div class="dash-prog-bar"><div class="dash-prog-fill" data-pct="${pct.toFixed(1)}" style="width:${progWidthStart}"></div></div>
-          <div class="dd-prog-sub">${progSub}</div>
+          <div class="dd-prog-sub priv-amt">${progSub}</div>
         </div>
         <div class="dd-card dd-panel" id="dd-review" style="flex:1"></div>
       </div>
@@ -8118,13 +8446,13 @@ function setDashSeg(seg) { window._dashExpoSeg = seg; renderDashExposure(seg, tr
 function renderDeckReview() {
   const host = document.getElementById('dd-review');
   if (!host) return;
-  const rv = portfolioReview && portfolioReview.text;
+  const rv = portfolioReview?.reviewPolicy === 'evidence' && portfolioReview.text;
   const age = (portfolioReview && portfolioReview.generatedAt) ? Math.round((Date.now() - new Date(portfolioReview.generatedAt)) / 3600000) : null;
   const ageStr = age !== null ? (age < 1 ? 'just now' : age < 24 ? age + 'h ago' : Math.floor(age / 24) + 'd ago') : null;
   host.innerHTML = `<div class="dd-panel-h" style="justify-content:space-between">📋 Portfolio review <button class="dd-review-btn" onclick="generatePortfolioReview()">${rv ? 'Regenerate' : 'Generate'}</button></div>`
     + (rv
       ? `<div class="dd-review-body">${escapeHtml(portfolioReview.text)}</div><div class="dd-review-foot">Generated ${ageStr} — data-driven read of your holdings</div>`
-      : `<div class="dd-review-empty">A written read on your holdings — what's working, what's drifting from thesis, and what decisions are overdue. Instant, no API needed.</div>`);
+      : `<div class="dd-review-empty">Review what the available evidence says about your holdings and what is worth checking next.</div>`);
 }
 
 // Fetch the user's NEXUS thesis judgment (latest verdict + week-over-week strength delta per ticker) and
@@ -10104,14 +10432,13 @@ function buildActionItems() {
   const items = [];
   positions.forEach(p => {
     const pct = p.avg ? ((p.price-p.avg)/p.avg*100) : 0;
-    if (pct >= 100) items.push({ticker:p.id,title:'Double rule triggered',body:'Position is up '+pct.toFixed(0)+'%. Your rule says sell 25% when a position doubles.'});
+    if (pct >= 100) items.push({ticker:p.id,title:'Position doubled',body:'Position is up '+pct.toFixed(0)+'%. Review your saved exit plan.'});
     if (p.status === 'binary') items.push({ticker:p.id,title:'Binary position',body:'Pre-plan both outcomes. Do not decide during the spike or drawdown.'});
     if (!p.exit || p.exit.length < 20) items.push({ticker:p.id,title:'Exit rule needs work',body:'Add a specific price, date, or thesis-breaking condition.'});
-    if (p.id === 'AMC' && p.price >= 3) items.push({ticker:p.id,title:'AMC first rung',body:'Price is at or above the first ladder rung. Check broker limit order.'});
   });
   watchlist.forEach(w => {
-    if (w.entry && w.current <= w.entry) items.push({ticker:w.ticker,title:'Watchlist entry hit',body:'Current price is at or below your planned buy zone.'});
-    if (w.analyst && w.current > w.analyst * 1.1) items.push({ticker:w.ticker,title:'Above analyst target',body:'Currently '+((w.current-w.analyst)/w.analyst*100).toFixed(0)+'% above analyst consensus. Avoid chasing.'});
+    if (w.stance !== 'avoid' && w.entry > 0 && w.current > 0 && w.current <= w.entry) items.push({ticker:w.ticker,title:'Watchlist entry hit',body:'The last observed quote is at or below your planned buy zone. Check its timestamp and thesis before acting.'});
+    if (w.analyst && w.current > w.analyst * 1.1) items.push({ticker:w.ticker,title:'Above analyst target',body:'Currently '+((w.current-w.analyst)/w.analyst*100).toFixed(0)+'% above analyst consensus on the last available quote.'});
   });
   return items.slice(0,12);
 }
@@ -10129,7 +10456,7 @@ function renderBrief() {
   if (sorted[sorted.length-1]) brief.push({title:'Weakest position: '+sorted[sorted.length-1].p.id, body:'Down '+Math.abs(sorted[sorted.length-1].pct).toFixed(1)+'%. Re-check whether the thesis is intact.'});
   const next = catalysts[0];
   if (next) brief.push({title:'Next catalyst: '+next.title, body:next.date+' - '+next.desc});
-  if (lastPriceUpdate) brief.push({title:'Last price update', body:new Date(lastPriceUpdate).toLocaleString()});
+  if (_quoteRefreshResult?.latestObservedAt) brief.push({title:'Last observed quote', body:new Date(_quoteRefreshResult.latestObservedAt).toLocaleString()});
   if (lastIntelUpdate) brief.push({title:'Last intel update', body:new Date(lastIntelUpdate).toLocaleString()});
   const bg = document.getElementById('brief-grid');
   if (bg) bg.innerHTML = brief.map(i=>`<div class="brief-item"><strong>${escapeHtml(i.title)}</strong><p>${escapeHtml(i.body)}</p></div>`).join('');
@@ -11519,6 +11846,14 @@ function radarIsDismissed(ticker){
   return true;
 }
 // Compact price + period-return strip (current price, 1D/5D/1M/3M). Wraps cleanly on mobile.
+function radarPriceLabel(lp, pf) {
+  if (Number.isFinite(lp.price)) {
+    const when = fmtPriceTime(lp);
+    return (quoteObservationState(lp) === 'recent' ? 'Recent quote' : 'Last-known quote') + (when ? ' · ' + when : '');
+  }
+  return Number.isFinite(pf.currentPrice) ? 'Chart snapshot' : 'Radar snapshot';
+}
+
 function gemPerf(c){
   var t = c.ta || {};
   // Live data first, frozen radar snapshot (c.ta) only as fallback. Price = live /api/prices (refreshed
@@ -11531,7 +11866,7 @@ function gemPerf(c){
   var m1 = Number.isFinite(pf.mo1) ? pf.mo1 : t.d21;
   var m3 = Number.isFinite(pf.mo3) ? pf.mo3 : t.d63;
   var cells = [];
-  if (price != null) cells.push('<span class="gem-pc"><span class="pk">Price</span><span class="pv" style="color:var(--text)">$' + Number(price).toFixed(2) + '</span></span>');
+  if (price != null) cells.push('<span class="gem-pc" title="' + escapeHtml(radarPriceLabel(lp, pf)) + '"><span class="pk">' + escapeHtml(radarPriceLabel(lp, pf)) + '</span><span class="pv" style="color:var(--text)">' + fmtAssetPrice(price, lp.currency || c.currency) + '</span></span>');
   var pct = function(k, v){
     if (v == null) return '';
     var col = v >= 0 ? 'var(--green)' : 'var(--red)';
@@ -12015,7 +12350,7 @@ function heatingRow(c) {
   var _rpx = Number.isFinite(_rlp.price) ? _rlp.price : (Number.isFinite(_rpf.currentPrice) ? _rpf.currentPrice : t.price);
   var _rd1 = Number.isFinite(_rlp.changePercent) ? _rlp.changePercent : (Number.isFinite(_rpf.d1) ? _rpf.d1 : t.d1);
   var _rd5 = Number.isFinite(_rpf.d5) ? _rpf.d5 : t.d5;
-  var priceStr = _rpx != null ? '$' + Number(_rpx).toFixed(2) : '';
+  var priceStr = _rpx != null ? fmtAssetPrice(_rpx, _rlp.currency || c.currency) + ' · ' + radarPriceLabel(_rlp, _rpf) : '';
   var d1Str = '', d1Color = 'var(--text3)';
   if (_rd1 != null) {
     d1Color = _rd1 >= 0 ? 'var(--green)' : 'var(--red)';
@@ -12284,7 +12619,7 @@ function renderHiddenGemFeed() {
     var _hlp = livePriceCache[_hs] || {}; var _hpf = performanceCache[_hs] || {};
     var _hpx = Number.isFinite(_hlp.price) ? _hlp.price : (Number.isFinite(_hpf.currentPrice) ? _hpf.currentPrice : t.price);
     var _hd1 = Number.isFinite(_hlp.changePercent) ? _hlp.changePercent : (Number.isFinite(_hpf.d1) ? _hpf.d1 : t.d1);
-    var priceHtml = _hpx != null ? '<span class="hg-price">$' + Number(_hpx).toFixed(2) + '</span>' : '';
+    var priceHtml = _hpx != null ? '<span class="hg-price">' + fmtAssetPrice(_hpx, _hlp.currency || c.currency) + ' · ' + escapeHtml(radarPriceLabel(_hlp, _hpf)) + '</span>' : '';
     var chgHtml = '';
     if (_hd1 != null) {
       var col = _hd1 >= 0 ? 'var(--green)' : 'var(--red)';
@@ -13250,7 +13585,7 @@ function buildLocalPortfolioReview() {
 function renderAiPortfolioReview() {
   const el = document.getElementById('ai-portfolio-review-card');
   if (!el) return;
-  const hasReview = portfolioReview?.text;
+  const hasReview = portfolioReview?.reviewPolicy === 'evidence' && portfolioReview.text;
   const age = portfolioReview?.generatedAt
     ? Math.round((Date.now() - new Date(portfolioReview.generatedAt)) / 3600000)
     : null;
@@ -13279,7 +13614,7 @@ async function generatePortfolioReview() {
 
   // Show local brief instantly while AI works
   const localText = buildLocalPortfolioReview();
-  portfolioReview = { text: localText + '\n\n⟳ Fetching AI analysis…', generatedAt: new Date().toISOString() };
+  portfolioReview = { text: localText + '\n\n⟳ Fetching AI analysis…', generatedAt: new Date().toISOString(), reviewPolicy:'evidence' };
   renderAiPortfolioReview();
 
   // Build rich context from everything the platform knows
@@ -13341,9 +13676,9 @@ async function generatePortfolioReview() {
     } finally { clearTimeout(timeout); }
 
     const data = await res.json();
-    portfolioReview = { text: data.review || localText, generatedAt: new Date().toISOString() };
+    portfolioReview = { text: data.review || localText, generatedAt: new Date().toISOString(), reviewPolicy:'evidence' };
   } catch(e) {
-    portfolioReview = { text: localText, generatedAt: new Date().toISOString() };
+    portfolioReview = { text: localText, generatedAt: new Date().toISOString(), reviewPolicy:'evidence' };
   }
   saveState();
   renderAiPortfolioReview();
@@ -14206,7 +14541,9 @@ function downloadFile(name, content, type='application/json') {
   const a = document.createElement('a'); a.href = url; a.download = name; a.click();
   setTimeout(()=>URL.revokeObjectURL(url), 500);
 }
-function exportBackup() { downloadFile('plainview-backup-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify({positions,watchlist,rules,appSettings,newsCache,newsCoverage,sectorCache,xrayCache,catalystAlerts,dismissedAlerts,priceHistory,stocktwitsCache,intelBriefCache,xrayCacheVersion:XRAY_CACHE_VERSION,lastPriceUpdate,lastIntelUpdate}, null, 2)); }
+function exportBackup() {
+  const { polygonKey, finnhubKey, alphaKey, fmpKey, ...portableSettings } = appSettings;
+  downloadFile('plainview-backup-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify({positions,watchlist,rules,appSettings:portableSettings,newsCache,newsCoverage,sectorCache,xrayCache,catalystAlerts,dismissedAlerts,priceHistory,stocktwitsCache,intelBriefCache,xrayCacheVersion:XRAY_CACHE_VERSION,lastPriceUpdate,lastIntelUpdate}, null, 2)); }
 function importBackup(event) {
   const file = event.target.files?.[0]; if (!file) return;
   const reader = new FileReader();
@@ -14830,7 +15167,7 @@ document.addEventListener('touchstart', e => {
 }, { passive: true });
 
 // ── Per-tab URL routing — each tab is its own address (/, /watchlist, /dashboard, …) ──
-const TAB_PATHS = {portfolio:'/',watchlist:'/watchlist',xray:'/x-ray',intel:'/intel',decide:'/decide',news:'/news',dashboard:'/dashboard',sentiment:'/sentiment',exits:'/journal',settings:'/settings',pricing:'/pricing',admin:'/admin'};
+const TAB_PATHS = {portfolio:'/portfolio',watchlist:'/watchlist',xray:'/x-ray',intel:'/intel',decide:'/decide',news:'/news',dashboard:'/dashboard',sentiment:'/sentiment',exits:'/journal',settings:'/settings',pricing:'/pricing',admin:'/admin'};
 function pvToast(msg){
   const t = document.createElement('div');
   t.style.cssText = 'position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--green);color:#0a0b0d;font-family:var(--sans);font-weight:600;font-size:13px;padding:11px 22px;border-radius:11px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.45)';
@@ -15036,7 +15373,7 @@ function showUpgradeModal(featureLabel){
     + '</div>';
   document.body.appendChild(overlay);
 }
-const PATH_TABS = {'/':'portfolio','/home':'portfolio','/watchlist':'watchlist','/x-ray':'xray','/intel':'intel','/decide':'decide','/news':'news','/dashboard':'dashboard','/sentiment':'sentiment','/journal':'exits','/settings':'settings','/pricing':'pricing','/admin':'admin'};
+const PATH_TABS = {'/':'dashboard','/portfolio':'portfolio','/home':'portfolio','/watchlist':'watchlist','/x-ray':'xray','/intel':'intel','/decide':'decide','/news':'news','/dashboard':'dashboard','/sentiment':'sentiment','/journal':'exits','/settings':'settings','/pricing':'pricing','/admin':'admin'};
 // Auto-size the embedded X-Ray iframe to its content (it posts its height).
 window.addEventListener('message', function(e){
   const frame = document.getElementById('xray-frame');
@@ -15062,7 +15399,7 @@ window.addEventListener('message', function(e){
   }
 });
 function openTabFromUrl() {
-  const tab = PATH_TABS[location.pathname.replace(/\/+$/, '') || '/'] || 'portfolio';
+  const tab = PATH_TABS[location.pathname.replace(/\/+$/, '') || '/'] || 'dashboard';
   const btn = document.querySelector('#main-tabs [aria-controls="tab-' + tab + '"]');
   if (btn) showTab(tab, btn, true);
   const params = new URLSearchParams(location.search);
@@ -15169,6 +15506,7 @@ function showTab(name, btn, skipUrl) {
       injectTabTeaser(name, PAID_TABS[name]);
     }
   }
+  document.getElementById('pv-today-evidence')?.close();
   window._currentTab = name; // tracked so price-fetch status can stay quiet on non-price tabs
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('#main-tabs .tab').forEach(tab => {
@@ -15179,18 +15517,23 @@ function showTab(name, btn, skipUrl) {
   btn.classList.add('active');
   btn.setAttribute('aria-current', 'page');
   const activeInMore = workspaceExtra.contains(btn);
+  document.querySelector('[aria-controls="tab-intel"]').classList.toggle('pv-research-current', ['xray','news','sentiment'].includes(name));
   const restoreFocus = activeInMore && document.activeElement === btn && workspaceMore.getClientRects().length;
   workspaceMore.classList.toggle('pv-current', activeInMore);
   workspaceMore.textContent = activeInMore ? btn.textContent.trim() : 'More';
   setWorkspaceMenu(false);
-  if (restoreFocus) workspaceMore.focus();
+  if (restoreFocus) {
+    const heading = document.querySelector('#tab-' + name + ' h1');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll:true }); }
+    else workspaceMore.focus();
+  }
   try {
   if (name === 'dashboard') { _dashAnimate = true; renderDashboardHero(); loadNexusMemory(); renderOvernightPulse(); refreshOvernightPulse(); }
   if (name === 'news') {
     renderNexusWatching();
     if (!window._nexusMemory) loadNexusMemory().then(() => renderNexusWatching()).catch(() => {});
   }
-  if (name === 'exits') { loadNexusBrief(); renderActionLog(); }
+  if (name === 'exits') { renderJournalDecisions(); loadNexusBrief(); renderActionLog(); }
   if (name === 'admin') { loadJarvis(false); renderCostPanel(); }
   if (name === 'pricing') { try { selectPlan(window.__pv && window.__pv.tier === 'pro_plus' ? 'advanced' : 'pro'); } catch (e) {} }
   if (name === 'xray') { var _xf = document.getElementById('xray-frame'); if (_xf && !_xf.getAttribute('src')) _xf.src = '/x-ray?embed=1'; }
@@ -15288,7 +15631,7 @@ async function initPlainview() {
     restoreIntelSecs();
     // Profile is collected contextually on first AI use — no upfront modal gate.
     if (lastPriceUpdate) {
-      setPriceStatus('Saved prices from ' + new Date(lastPriceUpdate).toLocaleString());
+      setPriceStatus('Checking saved quote coverage.');
       updateMktSessionHeader();
     }
   } catch(e) {

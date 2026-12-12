@@ -60,7 +60,7 @@ type CatalystSummary = {
 // Cache the finished review keyed by the portfolio COMPOSITION (tickers + thesis/exit/catalyst, NOT live
 // prices) so a price tick never re-keys it, with a 24h TTL (daily refresh). Same pattern as thesis-check.
 const PR_CACHE_TTL = 24 * 60 * 60 * 1000;
-const PR_CACHE_VERSION = "v3"; // v3: date-aware prompt, filters past catalysts
+const PR_CACHE_VERSION = "v4"; // v3: date-aware prompt, filters past catalysts
 const PR_BUCKET = "plainview-state";
 function prHash(s: string): string { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function prStorage() { return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } }); }
@@ -252,7 +252,7 @@ export async function POST(request: Request) {
     .join("\n\n");
 
   const alertSection = [
-    triggeredExits.length ? `⚠ EXIT RULES TRIGGERED NOW: ${triggeredExits.join(", ")} — pre-set sell targets hit. Investor must act.` : null,
+    triggeredExits.length ? `⚠ EXIT RULES TRIGGERED NOW: ${triggeredExits.join(", ")} — user-saved exit thresholds were observed. Report the observation and suggest checking the quote timestamp.` : null,
     approachingExits.length ? `APPROACHING EXIT RUNGS: ${approachingExits.join(", ")} — within 10% of pre-set target.` : null,
     totalValueCad ? `Total portfolio value: C$${totalValueCad.toLocaleString("en")}` : null,
     profile ? `Investor profile: ${profile.riskLevel || "Aggressive"} risk, goal C$${profile.goal?.toLocaleString("en") || "?"} by ${profile.deadline || "?"}` : null,
@@ -279,7 +279,7 @@ ${liveSection ? `${liveSection}\n` : ""}Write exactly 5 sentences. Each must ref
 1. Portfolio health snapshot — lead with the biggest winner AND biggest loser by P/L%. For EACH, do NOT stop at the static P/L: read its "traj:" line and state the SITUATION and direction using the numbers — a loser whose drawdown is narrowing on positive 3-month momentum is RECOVERING/REBOUNDING (not just "your worst"); a flat-or-deepening loser is still bleeding. Note concentration if any single position is above 20% of the portfolio.
 2. Thesis verdict — name the one position whose thesis is most clearly STRENGTHENING and the one most clearly WEAKENING right now, and say which it is. Judge by whether live performance, sentiment, news, and X-Ray score confirm or contradict the stated thesis — not by price alone. A stock can be up while its thesis weakens (price ran ahead of the story) or down while its thesis strengthens (fundamentals improving into weakness). Where a position carries a Plainview thesis-check verdict (Supported / Mixed / Contradicted / Unsupported), treat that as the authoritative evidence-vs-thesis read and stay CONSISTENT with it — don't call a Contradicted thesis healthy. Where a position shows a NEXUS trend (strengthening/weakening with a delta vs last check), stay CONSISTENT with its direction — don't call a position weakening if NEXUS shows it strengthening, or vice versa.
 3. Most important catalyst or earnings date coming up — name it specifically.
-4. One specific action the investor should take THIS WEEK — be explicit (trim, add, set a limit order, re-read the thesis, nothing).
+4. One specific research or review action to take this week. Identify an untested assumption, a source or a scheduled event to inspect. If discussing trim, add, hold, or wait, present them as options for the investor to compare. Never tell the investor to execute a trade, set an order, or move cash.
 5. The biggest unmanaged risk — prioritize any winning position (up >25%) with NO take-profit plan set, then any position with no exit rule, then concentration/correlation/sentiment extremes. Name the ticker and the specific gap.
 
 OBJECTIVITY — trajectory cuts BOTH ways; never cheerlead, never doom-frame, never invent a trend (use only the "traj:" numbers). A RECOVERING/REBOUNDING loser is STILL flagged if it is overbought, diluting, or its thesis is Contradicted — state the recovery AND the risk ("the bounce is real, the entry isn't"). An EXTENDED winner (large 3-month gain) is never called "safe" — flag the extension and any missing take-profit. The same facts must read the same here as on every other surface.

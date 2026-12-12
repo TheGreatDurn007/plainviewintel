@@ -147,18 +147,15 @@ function reconcilePoints(v: ThesisCheck, ctx: { thesis: string; price: number | 
 // consensus" landed as a NEUTRAL blank dot. That comparison is pure arithmetic; code does it the same way
 // every time. We (1) inject the exact math as an authoritative fact the LLM reasons with, and (2) enforce a
 // floor on the verdict so a target far above every professional estimate can never be graded "supported".
-function parseThesisTarget(thesis: string): number | null {
-  // Pull a $ price or "$13-14" range from the thesis; a range → its midpoint. Plausible equity-price guard.
-  const m = thesis.match(/\$\s?(\d+(?:\.\d+)?)(?:\s?(?:[-–—]|to)\s?\$?\s?(\d+(?:\.\d+)?))?/);
-  if (!m) return null;
-  const a = parseFloat(m[1]); const b = m[2] ? parseFloat(m[2]) : null;
-  const v = b != null ? (a + b) / 2 : a;
-  return Number.isFinite(v) && v > 0 ? v : null;
+function structuredThesisTarget(value: unknown): number | null {
+  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
 }
 type Magnitude = { fact: string | null; point: Point | null; overreach: "none" | "above_fresh_high" };
-function magnitudeCheck(opts: { thesis: string; price: number | null; target: number | null; analystMean: number | null; analystHigh: number | null }): Magnitude {
+function magnitudeCheck(opts: { price: number | null; target: number | null; analystMean: number | null; analystHigh: number | null }): Magnitude {
   const price = opts.price && opts.price > 0 ? opts.price : null;
-  const target = opts.target && opts.target > 0 ? opts.target : parseThesisTarget(opts.thesis);
+  const target = opts.target;
   if (!price || !target) return { fact: null, point: null, overreach: "none" };
   const pct = (a: number, b: number) => ((a - b) / b) * 100;
   const fmt = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(0)}%`;
@@ -383,7 +380,8 @@ export async function POST(request: Request) {
   // ticker — QNX growth vs cyber turnaround vs squeeze — never reuses another's verdict) + an engine
   // version (bump CACHE_VERSION when the prompt/lenses/claim engine change, to invalidate old cache).
   const claimOn = process.env.CLAIM_VERIFY === "on" || body.claimVerify === true;
-  const cacheKey = `_thesis-cache/${CACHE_VERSION}/${ticker.toUpperCase()}_${hashStr(thesis + "|" + (body.catalyst || "") + "|" + (claimOn ? "cv" : "nocv"))}.json`;
+  const structuredTarget = structuredThesisTarget(body.target);
+  const cacheKey = `_thesis-cache/${CACHE_VERSION}/${ticker.toUpperCase()}_${hashStr(thesis + "|" + (body.catalyst || "") + "|" + (claimOn ? "cv" : "nocv") + "|target:" + (structuredTarget ?? "none"))}.json`;
   const forceRefresh = (body as { refresh?: boolean }).refresh === true;
   const cachedVerdict = forceRefresh ? null : await readVerdictCache(cacheKey);
   if (cachedVerdict && typeof cachedVerdict._ts === "number" && Date.now() - cachedVerdict._ts < THESIS_CACHE_TTL) {
@@ -573,17 +571,9 @@ export async function POST(request: Request) {
   }
   // DETERMINISTIC magnitude check — compute the target-vs-price-vs-consensus math in code and inject it as
   // an authoritative fact so the LLM reasons with the exact numbers (the BB "$13-14 vs $4.88" blank-dot bug).
-  // The target the user STATES in the thesis is the claim being graded — it takes precedence over the
-  // structured d-target field (which can go stale, e.g. left at an AI-suggested value after the user edits
-  // the thesis text). Fall back to the field only when the thesis prose names no price. Keeps plausibility
-  // honest: change "$12.50" to "$35.5" in your thesis and the %/yr move recomputes accordingly.
-  const _targetForMag = (() => {
-    const fromText = parseThesisTarget(thesis);
-    if (fromText && fromText > 0) return fromText;
-    const n = typeof body.target === "number" ? body.target : parseFloat(String(body.target ?? ""));
-    return Number.isFinite(n) && n > 0 ? n : null;
-  })();
-  const mag = magnitudeCheck({ thesis, price, target: _targetForMag, analystMean: analyst.mean ?? null, analystHigh: analyst.high ?? null });
+  // Only the structured target is an input to the price comparison. Dollar amounts in prose
+  // may refer to financing, valuation, cost, or revenue and are not parsed as price targets.
+  const mag = magnitudeCheck({ price, target: structuredTarget, analystMean: analyst.mean ?? null, analystHigh: analyst.high ?? null });
   if (mag.fact) facts.push(mag.fact);
   if (earnings) facts.push(`Next earnings: ${earnings}`);
   if (allNews.length) facts.push(`Recent headlines:\n${allNews.slice(0, 6).map((h) => `- ${h}`).join("\n")}`);
@@ -896,7 +886,7 @@ Return ONLY valid JSON, no markdown:
       // FALSIFIABLE prediction it implies: "price reaches <target> by <horizon>". Horizon defaults to
       // 6 months (a thesis timeframe); NEXUS grades it later against admissible facts. Append-only,
       // deduped, fail-open. This is where Decide becomes the front door to the memory ledger.
-      const targetNum = _targetForMag; // the stated thesis target — same one the magnitude graded
+      const targetNum = structuredTarget; // same explicit target the magnitude check graded
       if (targetNum && Number.isFinite(targetNum) && targetNum > 0) {
         const horizon = new Date(); horizon.setMonth(horizon.getMonth() + 6);
         await recordPrediction(userId, {

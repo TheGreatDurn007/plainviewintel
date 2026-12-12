@@ -1,10 +1,10 @@
 ﻿import { NextResponse } from "next/server";
 
-// Force dynamic — never let Vercel edge-cache this route. Crypto prices must be live.
+// Refresh provider data without an edge cache. Quote age is reported independently.
 export const dynamic = "force-dynamic";
 
 // CoinGecko ID map — mirrors the client-side CRYPTO_IDS for server-side use.
-// CoinGecko is the authoritative real-time source for crypto prices; Yahoo has lag.
+// CoinGecko is a fallback for crypto pairs that Yahoo cannot price.
 const CRYPTO_ID_MAP: Record<string, string> = {
   XRP:'ripple', HBAR:'hedera-hashgraph', XLM:'stellar', BTC:'bitcoin', ETH:'ethereum',
   SOL:'solana', XDC:'xdce-crowd-sale', ADA:'cardano', DOGE:'dogecoin', LINK:'chainlink',
@@ -35,7 +35,7 @@ async function coinGeckoBatchPrices(symbols: string[]): Promise<Map<string, Pric
     const ids = [...new Set(pairs.map(p => p.id))].join(",");
     try {
       const res = await fetch(
-        `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=${vs}&include_24hr_change=true`,
+        `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=${vs}&include_24hr_change=true&include_last_updated_at=true`,
         { cache: "no-store", headers: { Accept: "application/json" } }
       );
       if (!res.ok) continue;
@@ -44,7 +44,7 @@ async function coinGeckoBatchPrices(symbols: string[]): Promise<Map<string, Pric
         const price = data?.[id]?.[vs];
         if (!Number.isFinite(price) || price <= 0) continue;
         const change = data?.[id]?.[`${vs}_24h_change`] ?? null;
-        const nowSec = Math.floor(Date.now() / 1000);
+        const observedAt = timestampSeconds(data?.[id]?.last_updated_at);
         results.set(symbol, {
           symbol,
           price,
@@ -53,8 +53,8 @@ async function coinGeckoBatchPrices(symbols: string[]): Promise<Map<string, Pric
           currency: vs.toUpperCase(),
           source: "CoinGecko",
           session: "regular",
-          timestamp: nowSec,
-          regularMarketTime: nowSec, // enables "as of HH:MM ET" display on crypto price cells
+          timestamp: observedAt,
+          regularMarketTime: observedAt,
         });
       }
     } catch { /* fall through — Yahoo handles it */ }
@@ -62,7 +62,7 @@ async function coinGeckoBatchPrices(symbols: string[]): Promise<Map<string, Pric
   return results;
 }
 
-type PriceSession = "regular" | "pre-market" | "after-hours" | "previous close";
+type PriceSession = "regular" | "pre-market" | "after-hours" | "previous close" | "bid" | "ask";
 
 type PriceRow = {
   symbol: string;
@@ -76,9 +76,11 @@ type PriceRow = {
   timestamp?: number | null;
   regularMarketTime?: number | null;
   marketState?: string;
+  delayMinutes?: number | null;
 };
 
 function finite(value: unknown): number | null {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -87,6 +89,13 @@ function finite(value: unknown): number | null {
 function positiveFinite(value: unknown): number | null {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function timestampSeconds(value: unknown): number | null {
+  const n = positiveFinite(value);
+  if (n === null) return null;
+  const seconds = n > 1e12 ? n / 1000 : n;
+  return seconds <= Date.now() / 1000 + 60 ? Math.floor(seconds) : null;
 }
 
 const YF_UA =
@@ -163,66 +172,60 @@ async function yahooChart(symbol: string): Promise<PriceRow> {
   const meta = result?.meta || {};
   const closes = result?.indicators?.quote?.[0]?.close || [];
   const timestamps = result?.timestamp || [];
-  let latestMinute: number | null = null;
-  let latestTimestamp: number | null = null;
+  let latestMinute: {price: number; at: number} | null = null;
   for (let i = closes.length - 1; i >= 0; i--) {
-    const close = finite(closes[i]);
-    if (close !== null) {
-      latestMinute = close;
-      latestTimestamp = finite(timestamps[i]);
+    const price = positiveFinite(closes[i]);
+    const at = timestampSeconds(timestamps[i]);
+    if (price !== null && at !== null) {
+      latestMinute = {price, at};
       break;
     }
   }
 
   const regularMarketPrice = positiveFinite(meta.regularMarketPrice);
+  const regularMarketTime = timestampSeconds(meta.regularMarketTime);
   const previousClose = positiveFinite(meta.previousClose) ?? positiveFinite(meta.chartPreviousClose);
-  const preMarketPrice = positiveFinite(meta.preMarketPrice);
-  const postMarketPrice = positiveFinite(meta.postMarketPrice);
-  const regularMarketTime = finite(meta.regularMarketTime);
-  const preMarketTime = finite(meta.preMarketTime);
-  const postMarketTime = finite(meta.postMarketTime);
-
-  // Also treat 0 as missing in intraday minute closes
-  if (latestMinute !== null && latestMinute <= 0) latestMinute = null;
-
-  let session: PriceSession = "regular";
-  let price = latestMinute ?? regularMarketPrice ?? previousClose;
-  let timestamp = latestTimestamp ?? regularMarketTime;
-
-  if (postMarketPrice !== null && postMarketPrice > 0) {
-    session = "after-hours";
-    price = postMarketPrice;
-    timestamp = postMarketTime ?? timestamp;
-  } else if (preMarketPrice !== null && preMarketPrice > 0) {
-    session = "pre-market";
-    price = preMarketPrice;
-    timestamp = preMarketTime ?? timestamp;
-  } else if (latestMinute === null && regularMarketPrice === null && previousClose !== null) {
-    session = "previous close";
-    price = previousClose;
-    timestamp = regularMarketTime;
-  }
-
-  // Day change %: prefer Yahoo's official figure, but it's often MISSING from the chart meta. When it
-  // is, compute it from the displayed price vs previous close — so the % is ALWAYS fresh and consistent
-  // with the price we show, and the UI never has to fall back to a stale cached d1 (the +9.6%-vs-reality bug).
-  const officialChange = finite(meta.regularMarketChangePercent);
-  const changePercent = (officialChange != null)
-    ? officialChange
-    : (previousClose !== null && previousClose > 0 && price !== null ? ((price - previousClose) / previousClose) * 100 : null);
+  const periods = meta.currentTradingPeriod;
+  const within = (epoch: number, slot: {start?: number; end?: number} | undefined) =>
+    Number.isFinite(slot?.start) && Number.isFinite(slot?.end) && epoch >= Number(slot?.start) && epoch < Number(slot?.end);
+  const sessionAt = (epoch: number): PriceSession =>
+    within(epoch, periods?.pre) ? "pre-market" : within(epoch, periods?.post) ? "after-hours" : "regular";
+  const now = Math.floor(Date.now() / 1000);
+  const providerState = String(meta.marketState || "").toUpperCase();
+  const isContinuous = /-(USD|CAD)$/.test(symbol);
+  const marketState = isContinuous ? "REGULAR" : providerState || (periods?.regular
+    ? within(now, periods.regular) ? "REGULAR" : within(now, periods.pre) ? "PRE" : within(now, periods.post) ? "POST" : "CLOSED"
+    : "");
+  const candidates: {price: number; at: number | null; session: PriceSession}[] = [];
+  if (regularMarketPrice !== null) candidates.push({price: regularMarketPrice, at: regularMarketTime, session: "regular"});
+  if (latestMinute) candidates.push({price: latestMinute.price, at: latestMinute.at, session: sessionAt(latestMinute.at)});
+  const pre = positiveFinite(meta.preMarketPrice);
+  const preAt = timestampSeconds(meta.preMarketTime);
+  if (pre !== null && preAt !== null) candidates.push({price: pre, at: preAt, session: "pre-market"});
+  const post = positiveFinite(meta.postMarketPrice);
+  const postAt = timestampSeconds(meta.postMarketTime);
+  if (post !== null && postAt !== null) candidates.push({price: post, at: postAt, session: "after-hours"});
+  // A quote time belongs to the price it accompanied. Don't lend a regular-market time to another price.
+  const posted = candidates.reduce<(typeof candidates)[number] | undefined>((best, quote) =>
+    !best || (quote.at ?? 0) > (best.at ?? 0) ? quote : best, undefined);
+  const price = posted?.price ?? previousClose;
+  const session = posted?.session ?? "previous close";
+  const officialChange = session === "regular" ? finite(meta.regularMarketChangePercent) : null;
+  const changePercent = officialChange ?? (previousClose !== null && price !== null ? ((price - previousClose) / previousClose) * 100 : null);
 
   return {
     symbol,
     price,
     regularMarketPrice,
     changePercent,
-    currency: meta.currency || "USD",
+    currency: String(meta.currency || ""),
     name: meta.longName || meta.shortName,
     source: "Yahoo chart",
     session,
-    timestamp,
+    timestamp: posted?.at ?? null,
     regularMarketTime,
-    marketState: String(meta.marketState || ""),
+    marketState,
+    delayMinutes: finite(meta.exchangeDataDelayedBy),
   };
 }
 
@@ -244,8 +247,10 @@ async function otcMarketsPrice(symbol: string): Promise<PriceRow | null> {
     if (!res.ok) return null;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const d: any = await res.json();
-    const price = positiveFinite(d.lastSale) ?? positiveFinite(d.askPrice) ?? positiveFinite(d.bidPrice);
-    if (!price) return null;
+    const last = positiveFinite(d.lastSale);
+    const ask = positiveFinite(d.askPrice);
+    const price = last ?? ask ?? positiveFinite(d.bidPrice);
+    if (price === null) return null;
     return {
       symbol,
       price,
@@ -254,8 +259,8 @@ async function otcMarketsPrice(symbol: string): Promise<PriceRow | null> {
       currency: "USD",
       name: d.companyName,
       source: "OTC Markets",
-      session: "regular" as const,
-      timestamp: d.lastSaleTime ? Math.floor(new Date(d.lastSaleTime).getTime() / 1000) : null,
+      session: last !== null ? "regular" : ask !== null ? "ask" : "bid",
+      timestamp: last !== null && d.lastSaleTime ? timestampSeconds(new Date(d.lastSaleTime).getTime()) : null,
     };
   } catch {
     return null;
@@ -351,12 +356,10 @@ export async function GET(request: Request) {
   });
   const cgPrices = yahooMissed.length ? await coinGeckoBatchPrices(yahooMissed) : new Map<string, PriceRow>();
 
-  const prices = [
-    ...cgPrices.values(),
-    ...yahooPrices,
-  ];
+  const retrievedAt = new Date().toISOString();
+  const prices = yahooPrices.map(row => ({...(cgPrices.get(row.symbol) ?? row), fetchedAt: retrievedAt}));
 
-  return NextResponse.json({ prices, updatedAt: new Date().toISOString() }, {
+  return NextResponse.json({ prices, updatedAt: retrievedAt, retrievedAt }, {
     headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
   });
 }

@@ -198,8 +198,9 @@ export async function POST(request: Request) {
   const btc = fromG.btc ?? intoG.btc; // gatherSignals fetches BTC on each side; use whichever resolved
 
   const investorCtx = buildInvestorContext(body.investorProfile ?? null);
+  const fundingCurrency = fromIn.currency === "USD" || fromIn.currency === "CAD" ? fromIn.currency : "source currency";
   const sellNote = freedCapital
-    ? `The investor would free up ~$${Math.round(freedCapital).toLocaleString("en-US")} by trimming ${fromTicker}${realizedPnl != null ? `, realizing a ${realizedPnl >= 0 ? "GAIN" : "LOSS"} of $${Math.abs(Math.round(realizedPnl)).toLocaleString("en-US")} on the shares sold` : ""}, and redeploy it into ${intoTicker}.`
+    ? `The investor would free up ~${fundingCurrency} ${Math.round(freedCapital).toLocaleString("en-US")} by trimming ${fromTicker}${realizedPnl != null ? `, realizing a ${realizedPnl >= 0 ? "GAIN" : "LOSS"} of ${fundingCurrency} ${Math.abs(Math.round(realizedPnl)).toLocaleString("en-US")} on the shares sold` : ""}, and redeploy it into ${intoTicker}.`
     : "";
 
   const prompt = `You are Plainview, a disciplined investing analyst. The investor is weighing an OPPORTUNITY-COST decision: move capital out of one holding and into another. Judge whether the capital would work harder in the destination — reasoned from the evidence, NOT a forced answer. Saying "stay" is valid if the holding's setup is genuinely stronger.${investorCtx ? `\n\n${investorCtx}` : ""}
