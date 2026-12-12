@@ -389,6 +389,10 @@ html:not(.embed) .pv-search-error{color:#ffadb6}
 html:not(.embed) #showcase,html:not(.embed) .xr-card{background:#142031;border-color:#2b3d53}
 html:not(.embed) .pv-search-area .hero h1{max-width:14ch}
 </style>
+<style>
+#pv-market-activity>summary{cursor:pointer;min-height:44px;padding:8px 0;font:650 1rem/1.5 var(--ui)}
+#pv-market-activity[open]>summary{margin-bottom:8px}
+</style>
 </head>
 <body>
 <div class="bg-grid"></div><div class="bg-glow"></div>
@@ -428,7 +432,8 @@ html:not(.embed) .pv-search-area .hero h1{max-width:14ch}
 
   <div id="showcase">
     <div id="footdiv" class="footdiv hidden"></div>
-    <header class="pv-market-heading"><h2>Market activity</h2><p id="pv-market-state" role="status">Loading market data…</p></header>
+    <details id="pv-market-activity"><summary>Market activity</summary>
+    <header class="pv-market-heading"><p id="pv-market-state" role="status">Loading market data…</p></header>
     <button type="button" id="pv-market-retry" hidden>Retry market data</button>
     <div class="trending" data-market-group hidden><span class="lbl">Trending</span><span id="tr-chips"></span></div>
     <section data-market-group hidden><div class="sec-h"><span class="t">Unusual activity</span></div><div class="picks" id="picks-list"></div></section>
@@ -436,6 +441,7 @@ html:not(.embed) .pv-search-area .hero h1{max-width:14ch}
       <section data-market-group hidden><div class="col-h">Popular tickers</div><div id="watch-list"></div></section>
       <section data-market-group hidden><div class="col-h">Scan candidates</div><div class="cands" id="cands-list"></div></section>
     </div>
+    </details>
     <div class="foot" id="xr-foot">Got holdings? <a href="/login">Sign in</a> to track your portfolio, theses, and catalysts.</div>
   </div>
 
@@ -1826,7 +1832,13 @@ html:not(.embed) .pv-search-area .hero h1{max-width:14ch}
   });
   window.addEventListener('popstate',start);
   start();
-  loadMarketMovers();
+  var marketActivity = document.getElementById('pv-market-activity');
+  function startMarketActivity() {
+    if (!marketActivity.open) return;
+    marketActivity.removeEventListener('toggle', startMarketActivity);
+    loadMarketMovers();
+  }
+  marketActivity.addEventListener('toggle', startMarketActivity);
 
   // Embed mode (inside the command center iframe): report full content height so the parent sizes the
   // iframe exactly — the outer page scrolls, the iframe never does (no internal scrollbar).
@@ -1850,19 +1862,10 @@ html:not(.embed) .pv-search-area .hero h1{max-width:14ch}
         var key=(t.textContent||'').trim().toUpperCase();
         if(map[key])t.setAttribute('href',map[key]);
       });
-      var val='',sess='';
-      try{ val=localStorage.getItem('pv_hdr_value')||''; sess=localStorage.getItem('pv_hdr_session')||''; }catch(_){}
-      var rf='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>';
-      var ey='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
-      var html='<div class="hdr-actions">';
-      if(val) html+='<div class="hdr-val-wrap"><div class="hdr-val" id="pv-hv">'+esc(val)+'</div><div class="hdr-val-lbl">TOTAL VALUE</div>'+(sess?'<div class="hdr-live"><span class="lvdot">●</span> '+esc(sess)+'</div>':'')+'</div>';
-      html+='<button class="hdr-icon" id="pv-rf" title="Refresh">'+rf+'</button><button class="hdr-icon" id="pv-hd" title="Hide amount">'+ey+'</button><a class="signin" href="/api/auth/signout">Sign out</a></div>';
-      var si=document.querySelector('.signin');
-      if(si) si.outerHTML=html;
-      var rfb=document.getElementById('pv-rf');
-      if(rfb) rfb.addEventListener('click',function(e){e.preventDefault();try{var v=localStorage.getItem('pv_hdr_value');var hv=document.getElementById('pv-hv');if(v&&hv)hv.textContent=v;}catch(_){}rfb.classList.add('spin');setTimeout(function(){rfb.classList.remove('spin');},700);});
-      var hdb=document.getElementById('pv-hd');
-      if(hdb) hdb.addEventListener('click',function(){var hv=document.getElementById('pv-hv');if(hv)hv.style.filter=hv.style.filter?'':'blur(8px)';});
+      var workspaceLink = document.querySelector('.signin');
+      if (workspaceLink) { workspaceLink.textContent = 'Open workspace'; workspaceLink.href = '/'; }
+      var footer = document.getElementById('xr-foot');
+      if (footer) footer.hidden = true;
     }catch(_){}
   })();
 </script>

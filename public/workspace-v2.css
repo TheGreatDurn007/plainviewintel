@@ -117,3 +117,14 @@
  .app[data-workspace-layout=top] #pv-nav-extra{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:min(410px,85vw);padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 14px 30px #0004}
  .app[data-workspace-layout=top] #pv-nav-extra.is-open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+.pv-tool-disclosure{margin:12px 0;border-top:1px solid var(--border);color:var(--text2)}
+.pv-tool-disclosure>summary{font:650 .9rem/1.4 var(--ui);cursor:pointer;padding:11px 2px;min-height:44px}
+.pv-journal-fold{max-width:780px;margin-inline:auto}
+.pv-portfolio-analysis .dd-card{margin:8px 0 14px}
+#pv-nav-extra>[aria-controls=tab-watchlist],#pv-nav-extra>[aria-controls=tab-xray],#pv-nav-extra>[aria-controls=tab-news],#pv-nav-extra>[aria-controls=tab-sentiment]{display:none!important}
+#tab-decide .pv-decide-mode{max-width:860px;margin-inline:auto}
+#tab-decide .pv-decide-mode button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+#tab-decide .decide-tools-row:not([hidden]){display:block;max-width:860px;margin-inline:auto}
+#tab-decide .decide-tools-row>[hidden],#tab-decide .decide-box[hidden],#tab-portfolio [hidden]{display:none!important}
+#tab-decide .decide-snap{top:9px}

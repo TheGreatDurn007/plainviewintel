@@ -1246,10 +1246,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <nav class="pv-sectionnav pv-actions" id="pv-portfolio-modes" aria-label="Portfolio tools">
     <button type="button" data-portfolio-mode="review" aria-pressed="true" onclick="setPortfolioMode('review')">Review positions</button>
     <button type="button" data-portfolio-mode="holdings" aria-pressed="false" onclick="setPortfolioMode('holdings')">Holdings</button>
+    <button type="button" data-portfolio-mode="analysis" aria-pressed="false" onclick="setPortfolioMode('analysis')">Analysis</button>
     <button type="button" onclick="goTab('watchlist')">Watchlist</button>
   </nav>
   <section id="pv-today-desk" aria-label="Position review"></section>
+  <section class="pv-portfolio-analysis" id="pv-portfolio-analysis" aria-label="Portfolio analysis" hidden></section>
   <div id="pv-holdings-browser" hidden>
+  <details class="pv-tool-disclosure" id="pv-holdings-filters"><summary>Filters and catalysts</summary>
   <div class="sbar">
     <div class="sc g" id="sc-win-card" onclick="setPortfolioFilter('winners')" title="Show only winners"><div class="sc-val" id="s-win"></div><div class="sc-lbl">Winners</div></div>
     <div class="sc r" id="sc-lose-card" onclick="setPortfolioFilter('losers')" title="Show only losers"><div class="sc-val" id="s-lose"></div><div class="sc-lbl">Losers</div></div>
@@ -1260,6 +1263,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="sc-lbl">Next Catalyst</div>
     </div>
   </div>
+  </details>
   <div class="sh" style="flex-direction:row-reverse;">
     <span class="sh-title" id="pos-section-title">YOUR POSITIONS</span>
     <span class="sh-actions">
@@ -1312,9 +1316,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 
 <!-- ===== POSITION SIZING ===== -->
-<div class="section" id="tab-intel"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" class="pv-current" aria-current="page" onclick="goTab('intel')">Intel</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
-  <header class="pv-heading"><div><h1>Intel</h1><p>Research candidates and review the signals behind your holdings.</p></div></header>
-  <div class="pv-jumps" role="group" aria-label="Intel sections"><button type="button" onclick="focusWorkspaceSection('isec-gems')">Research radar</button><button type="button" onclick="focusWorkspaceSection('isec-cards')">Holdings deep dive</button></div>
+<div class="section" id="tab-intel"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" class="pv-current" aria-current="page" onclick="goTab('intel')">Discover</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
+  <header class="pv-heading"><div><h1>Discover</h1></div></header>
   <style>
     /* X-Ray car energy, scoped to Intel only — redefine the brand tokens so every var(--*) inside this
        tab resolves to the exact X-Ray palette. Zero impact on Portfolio/Dashboard/etc. */
@@ -1368,15 +1371,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     .isc-tv{margin-top:11px;border-radius:10px;overflow:hidden;border:1px solid var(--border);padding:12px;}
     @media(max-width:600px){#intel-scan-wrap{flex-direction:column;}#intel-scan-btn{width:100%;}}
   </style>
-  <div id="intel-hero">
-    <div class="ih-h">Catch the move before the crowd.</div>
-    <div class="ih-s">We scan filings, insider buys, and momentum across the market — and surface only the setups the evidence backs.</div>
-  </div>
+  <details class="pv-tool-disclosure" id="pv-quick-scan"><summary>Quick technical scan</summary>
   <div id="intel-scan-wrap">
     <div id="intel-scan-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1fdf64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="intel-scan-input" placeholder="NVDA, TSLA, BTC-USD…" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter')scanIntelTicker()"></div>
     <button id="intel-scan-btn" onclick="scanIntelTicker()">SCAN</button>
   </div>
   <div id="intel-scan-result"></div>
+  </details>
 
 
   <style>
@@ -1479,7 +1480,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="sh" style="flex-direction:row-reverse;margin:0 0 8px;">
         <span class="panel-sub" id="gem-radar-meta" style="margin:0"></span>
       </div>
-      <div id="gem-radar"><div class="panel-sub">Loading the radar…</div></div>
+      <details class="pv-tool-disclosure"><summary>Radar overview</summary><div id="gem-radar"><div class="panel-sub">Loading the radar…</div></div></details>
       <!-- Hidden Gem Feed — right under the radar cards -->
       <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px">
         <div class="ibs-title" style="margin-bottom:8px">Research Feed <span class="tag">sec-driven · evidence-first</span></div>
@@ -1494,10 +1495,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
         </div>
         <div id="hg-feed"><div class="hg-empty">Refresh Intel to scan for candidates.</div></div>
       </div>
-      <!-- Discover / Stock Screener — pre-scored universe filtered by X-Ray dimensions -->
+      <details class="pv-tool-disclosure"><summary>Screeners and trending candidates</summary>
       <div id="discover-screener" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)"></div>
       <!-- Heating Up — redesigned, below the feed -->
       <div id="heating-up-list" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)"></div>
+      </details>
     </div>
   </div>
 
@@ -1590,6 +1592,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     }
   </style>
 
+  <details class="pv-tool-disclosure"><summary>Market activity maps</summary><div id="overnight-pulse" style="display:none"></div>
   <!-- Social Heat — where trader attention is concentrated right now. Treemap of trending StockTwits names:
        tile size ∝ how many traders are watching it (attention), colour ∝ bull/bear lean. The whole-market
        attention map; Social Surge below filters it to ideas outside your book. -->
@@ -1625,6 +1628,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     </div>
   </div>
 
+  </details>
+
   <!-- Holdings Deep Dive — collapsed by default -->
   <div class="isec" id="isec-cards">
     <div class="isec-hdr" onclick="toggleIntelSec('cards')">
@@ -1637,12 +1642,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 
   <!-- SECTOR EXPLORER (moved here from the Dashboard) -->
-  <div id="recommendations-area"></div>
+  <details class="pv-tool-disclosure" id="pv-research-capital"><summary>Capital comparisons</summary><div id="pv-research-capital-results"></div></details>
+  <details class="pv-tool-disclosure"><summary>Sector explorer</summary><div id="recommendations-area"></div></details>
 </div>
 
 <!-- ===== SENTIMENT ===== -->
-<div class="section" id="tab-sentiment"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Intel</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('sentiment')">Social</button></nav>
-  <header class="pv-heading"><div><h1>Sentiment</h1></div></header>
+<div class="section" id="tab-sentiment"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Discover</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('sentiment')">Social</button></nav>
+  <header class="pv-heading"><div><h1>Social activity</h1></div></header>
   <style>
     .sent-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;background:var(--surface2);border-radius:8px;}
     .sent-stat{font-size:11px;color:var(--text3);font-family:var(--mono);}
@@ -1703,7 +1709,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   <!-- Zone 1: Social Heat — positions + watchlist unified -->
   <div class="panel">
-    <div class="panel-title">Social Heat <span class="tag">portfolio + watchlist · sorted by conviction</span><span id="sent-heat-legend" style="font-size:10px;color:var(--text3);font-weight:400;margin-left:auto"></span></div>
+    <div class="panel-title">Social Heat <span class="tag">portfolio + watchlist</span><span id="sent-heat-legend" style="font-size:10px;color:var(--text3);font-weight:400;margin-left:auto"></span></div>
     <div id="sentiment-scores"></div>
   </div>
 
@@ -1721,14 +1727,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- ===== COMPANY X-RAY ===== -->
-<div class="section" id="tab-xray"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Intel</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
+<div class="section" id="tab-xray"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Discover</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('xray')">X-Ray</button><button type="button" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
   <iframe id="xray-frame" title="X-Ray" scrolling="no" style="width:100%;border:0;display:block;min-height:640px;background:transparent;overflow:hidden;" loading="lazy"></iframe>
 </div>
 
 <!-- ===== JOURNAL (NEXUS home) ===== -->
 <div class="section" id="tab-exits">
   <header class="pv-heading"><div><h1>Journal</h1><p>Record your decisions and the next event you will review.</p></div><button class="pv-primary" type="button" onclick="openJournalDecision()">Record decision</button></header>
-  <div class="pv-jumps" role="group" aria-label="Journal sections"><button type="button" onclick="focusWorkspaceSection('journal-decisions')">Decisions &amp; checkpoints</button><button type="button" onclick="focusWorkspaceSection('nexus-brief')">Thesis history</button><button type="button" onclick="focusWorkspaceSection('exit-grid')">Trade log and exit rules</button></div>
   <section id="journal-decisions" class="pv-journal" aria-labelledby="journal-heading" tabindex="-1">
     <div class="pv-journal-head"><div><h2 id="journal-heading">Decisions &amp; checkpoints</h2><p>Decision notes are saved in this browser for your signed-in account.</p></div></div>
     <form id="journal-decision-form" onsubmit="recordJournalDecision(event)" hidden>
@@ -1791,17 +1796,23 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     #nexus-brief details.nb-fold[open]>summary .nb-chevron{transform:rotate(90deg);}
     #nexus-brief details.nb-fold>.nb-fold-body{margin-top:10px;}
   </style>
+  <details class="pv-tool-disclosure pv-journal-fold"><summary>Trades and exit rules</summary>
   <div id="exit-alerts-top" style="max-width:780px;margin:0 auto"></div>
   <div id="nexus-actions" style="max-width:780px;margin:0 auto"></div>
-  <div id="nexus-brief"></div>
   <div class="sh" style="max-width:780px;margin:34px auto 0"><span class="sh-title">TRADE LOG &amp; EXIT RULES</span><span style="font-size:10px;color:var(--text3);font-weight:400;letter-spacing:0;text-transform:none">your discipline ledger — what you will do, decided in advance</span></div>
   <div id="exit-grid"></div>
+  </details>
+  <details class="pv-tool-disclosure pv-journal-fold" id="pv-journal-thesis-history"><summary>Thesis history</summary><div id="nexus-brief"></div></details>
 </div>
 
 <!-- ===== DECIDE ===== -->
 <div class="section" id="tab-decide">
   <header class="pv-heading"><div><h1>Decide</h1><p>Check your thesis, size a position, or compare where to deploy your capital.</p></div></header>
-  <div class="pv-jumps" role="group" aria-label="Decide sections"><button type="button" onclick="focusWorkspaceSection('d-ticker')">Thesis check</button><button type="button" onclick="focusWorkspaceSection('decide-sizing-section')">Position sizing</button><button type="button" onclick="focusWorkspaceSection('opportunity-cost-section')">Opportunity cost</button></div>
+  <nav class="pv-sectionnav pv-actions pv-decide-mode" aria-label="Decide tools">
+    <button type="button" data-decide-mode="thesis" aria-pressed="true" onclick="selectDecideMode('thesis')">Thesis check</button>
+    <button type="button" data-decide-mode="sizing" aria-pressed="false" onclick="selectDecideMode('sizing')">Position sizing</button>
+    <button type="button" data-decide-mode="compare" aria-pressed="false" onclick="selectDecideMode('compare')">Opportunity cost</button>
+  </nav>
   <style>
     #tab-decide{font-family:var(--ui);
       --bg:#0a0b0d;--surface:#14161a;--surface2:#1a1d23;--border:#262a31;--border2:#2a2f37;
@@ -1858,9 +1869,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     #tab-decide .decide-tools-row .sh{cursor:default;}
     @media(max-width:600px){#tab-decide .dgrid{grid-template-columns:1fr;}}
   </style>
-  <div class="decide-box">
+  <div class="decide-box" id="pv-decide-thesis">
     <button class="xray-snap decide-snap" title="Save snapshot image" aria-label="Save snapshot" onclick="snapshotDecide(event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
-    <h2 class="dq">Pressure-test a thesis</h2>
     <div class="dwarning" id="d-warn"></div>
     <div id="d-portfolio-banner" style="display:none;background:var(--yellow-dim);border:1px solid var(--yellow);border-radius:7px;padding:10px 12px;font-size:12px;color:var(--yellow);margin-bottom:10px;"></div>
     <div id="d-fomo-banner" style="display:none;background:var(--yellow-dim);border:1px solid var(--yellow);border-radius:7px;padding:10px 12px;font-size:12px;color:var(--yellow);margin-bottom:10px;"></div>
@@ -1970,7 +1980,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="dresult" id="d-result" role="status"></div>
   </div>
   <div class="decide-tools-row">
-  <div class="decide-sizing dt-open" id="decide-sizing-section">
+  <div class="decide-sizing dt-open" id="decide-sizing-section" hidden>
     <div class="sh" style="margin-top:0;margin-bottom:8px;"><span class="sh-title">POSITION SIZING</span><span class="panel-sub" style="margin:0;font-size:10px;">Decide the maximum loss first. Share count comes after.</span></div>
     <div class="calc-box">
       <div class="dgrid">
@@ -1987,7 +1997,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 
   <!-- ===== OPPORTUNITY COST ===== -->
-  <div class="decide-sizing dt-open" id="opportunity-cost-section">
+  <div class="decide-sizing dt-open" id="opportunity-cost-section" hidden>
     <div class="sh" style="margin-top:0;margin-bottom:8px;"><span class="sh-title">OPPORTUNITY COST</span><span class="panel-sub" style="margin:0;font-size:10px;">Every dollar held is a dollar not deployed elsewhere — compare the trade-off.</span></div>
     <div class="calc-box">
       <div class="dgrid">
@@ -2106,9 +2116,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
          session is closed (evenings/overnight/weekends), so you can read which way Monday's pointing. -->
     <!-- NEXUS COCKPIT HERO — glanceable command brief at the top (greeting + KPIs + attention + upcoming) -->
     <div id="dashboard-hero"><div style="padding:18px"><div class="pv-skel-line pv-skel med"></div><div class="pv-skel-grid"><div class="pv-skel-cell pv-skel"></div><div class="pv-skel-cell pv-skel"></div><div class="pv-skel-cell pv-skel"></div><div class="pv-skel-cell pv-skel"></div></div></div></div>
-    <div id="overnight-pulse" style="display:none"></div>
-    <div id="profile-prompt-card"></div>
-
+ 
     <!-- The cockpit hero above is now the command center: greeting + KPIs + progress (your bar/gradient)
          + the three de-duplicated decision zones (Act Now / Opportunities / Upcoming). The old Weekly
          Review grid, Daily Command Brief (Today/Watch) and Action Rules Engine were REMOVED — their
@@ -2155,7 +2163,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <!-- ===== NEWS ===== -->
-<div class="section" id="tab-news"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Intel</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
+<div class="section" id="tab-news"><nav class="pv-sectionnav pv-actions" aria-label="Research tools"><button type="button" onclick="goTab('intel')">Discover</button><button type="button" onclick="goTab('xray')">X-Ray</button><button type="button" class="pv-current" aria-current="page" onclick="goTab('news')">News & Filings</button><button type="button" onclick="goTab('sentiment')">Social</button></nav>
   <style>
     #tab-news{font-family:var(--ui);
       --bg:#0a0b0d;--surface:#14161a;--surface2:#1a1d23;--border:#262a31;--border2:#2a2f37;
@@ -2394,9 +2402,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 <!-- ===== SETTINGS ===== -->
 <div class="section" id="tab-settings">
   <header class="pv-heading"><div><h1>Settings</h1></div></header>
-  <div class="sh"><span class="sh-title">YOUR PLAN</span></div>
-  <div id="plan-card-wrap"></div>
-  <div class="sh"><span class="sh-title">YOU</span></div>
+  <div id="profile-prompt-card"></div>
+  <div class="sh"><span class="sh-title">Profile</span></div>
   <div class="settings-grid">
     <div class="setting-card"><label>Display name <span style="color:var(--text3);font-weight:400">(used in your greeting)</span></label><input id="set-display-name" type="text" maxlength="40" placeholder="e.g. Dar" autocomplete="off" onchange="saveDisplayName(this)"><div class="source-note">How NEXUS greets you — "Good morning, &lt;name&gt;". Saves automatically when you click away.</div></div>
   </div>
@@ -2406,8 +2413,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="setting-card"><label>Goal Currency</label><select class="mselect" id="set-goal-currency"><option value="CAD">CAD</option><option value="USD">USD</option></select></div>
     <div class="setting-card"><label>Target Deadline</label><input id="set-goal-deadline" type="date" autocomplete="off"></div>
     <div class="setting-card"><label>Bi-weekly capital added ($)</label><input id="set-goal-contribution" type="number" step="50" placeholder="e.g. 500" autocomplete="off"></div>
+    <div class="setting-card"><label>Require thesis on new positions</label><select class="mselect" id="set-require-thesis"><option value="on">ON</option><option value="off">OFF</option></select><div class="source-note">Default ON. This protects against emotional buys by forcing a written thesis and exit rule.</div></div>
   </div>
-  <div class="sh"><span class="sh-title">EDITABLE RULES</span></div>
+  <div class="tool-row"><button class="tool-btn primary" onclick="saveSettingsFromForm()">Save Settings</button></div>
+  <details class="pv-tool-disclosure"><summary>Plan</summary><div id="plan-card-wrap"></div></details>
+  <details class="pv-tool-disclosure"><summary>Rules</summary>
   <div class="panel">
     <div class="panel-title">Rules Engine</div>
     <div class="panel-sub">Rules are saved locally in this browser. Positions, watchlist and settings sync to your account when signed in. Use plain text or simple HTML like &lt;strong&gt;...&lt;/strong&gt; if you want emphasis.</div>
@@ -2418,25 +2428,27 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <button class="tool-btn" onclick="resetDefaultRules()">Load Starter Rules</button>
     </div>
   </div>
-  <div class="sh"><span class="sh-title">DATA, BACKUPS, AND API KEYS</span></div>
+  </details>
+<details class="pv-tool-disclosure"><summary>Market data connections</summary>
   <div class="panel-sub" style="margin-bottom:12px">All core features work without API keys — prices, news, and intel use Yahoo Finance and platform-level keys by default. Add your own keys below for premium or higher-rate-limit data feeds.</div>
   <div class="settings-grid">
     <div class="setting-card"><label>Polygon API key <span style="color:var(--text3);font-weight:400">(optional)</span></label><input id="set-polygon" type="text" style="-webkit-text-security:disc;text-security:disc" placeholder="Real-time US prices (upgrade)" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></div>
     <div class="setting-card"><label>Finnhub API key <span style="color:var(--text3);font-weight:400">(optional)</span></label><input id="set-finnhub" type="text" style="-webkit-text-security:disc;text-security:disc" placeholder="Quotes + news (upgrade)" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></div>
     <div class="setting-card"><label>Alpha Vantage API key <span style="color:var(--text3);font-weight:400">(optional)</span></label><input id="set-alpha" type="text" style="-webkit-text-security:disc;text-security:disc" placeholder="News sentiment, fundamentals" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></div>
     <div class="setting-card"><label>FMP API key <span style="color:var(--text3);font-weight:400">(optional)</span></label><input id="set-fmp" type="text" style="-webkit-text-security:disc;text-security:disc" placeholder="Sector performance + fundamentals" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></div>
-    <div class="setting-card"><label>Require thesis on new positions</label><select class="mselect" id="set-require-thesis"><option value="on">ON</option><option value="off">OFF</option></select><div class="source-note">Default ON. This protects against emotional buys by forcing a written thesis and exit rule.</div></div>
   </div>
+  <div class="panel"><div class="panel-title">Provider configuration</div><div id="settings-status"></div></div>
+  </details>
+  <details class="pv-tool-disclosure"><summary>Backups and reset</summary>
   <div class="tool-row">
-    <button class="tool-btn primary" onclick="saveSettingsFromForm()">Save Settings</button>
     <button class="tool-btn" onclick="exportBackup()">Export Backup</button>
     <button class="tool-btn" onclick="document.getElementById('import-file').click()">Import Backup</button>
     <button class="tool-btn" onclick="exportCsv()">Export CSV</button>
     <button class="tool-btn danger" onclick="clearSavedState()">Reset My Account Data</button>
   </div>
   <input class="hidden-input" id="import-file" type="file" accept="application/json" onchange="importBackup(event)">
-  <div class="source-note">API keys are saved only in this browser's local storage. For broker-grade real-time prices, use a paid market data provider. The free public quote feed remains a fallback.</div>
-  <div class="panel"><div class="panel-title">Connection Status</div><div id="settings-status"></div></div>
+  <p class="source-note">Backups exclude optional provider credentials.</p>
+  </details>
 </div>
 
 
@@ -4595,6 +4607,7 @@ function renderPositions() {
 
 function setPortfolioFilter(filter) {
   if (pvPortfolioMode !== 'holdings') setPortfolioMode('holdings');
+  if (filter !== 'all') document.getElementById('pv-holdings-filters').open = true;
   // Toggle catalyst off if already active
   if (filter === 'catalysts' && posFilter === 'catalysts') filter = 'all';
   posFilter = filter;
@@ -7806,14 +7819,16 @@ function renderCountdowns() {
 let pvReviewTicker = '';
 let pvPortfolioMode = 'review';
 function setPortfolioMode(mode) {
-  pvPortfolioMode = mode === 'holdings' ? 'holdings' : 'review';
+  pvPortfolioMode = ['holdings','analysis'].includes(mode) ? mode : 'review';
   const reviewing = pvPortfolioMode === 'review';
   document.getElementById('pv-today-desk').hidden = !reviewing;
-  document.getElementById('pv-holdings-browser').hidden = reviewing;
+  document.getElementById('pv-holdings-browser').hidden = pvPortfolioMode !== 'holdings';
+  document.getElementById('pv-portfolio-analysis').hidden = pvPortfolioMode !== 'analysis';
   document.querySelectorAll('[data-portfolio-mode]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.portfolioMode === pvPortfolioMode));
   });
   if (reviewing) renderPortfolioReview();
+  else if (pvPortfolioMode === 'analysis') renderDashboardHero();
 }
 function openPortfolioReview(ticker) {
   const symbol = workspaceTicker(ticker);
@@ -7921,13 +7936,14 @@ function rankAttention() {
   const push = (ticker, score, reason, tier, sub) => cand.push({ ticker, score, reason, tier, sub: sub || '' });
 
   positions.forEach(p => {
-    const pct = p.avg ? (p.price - p.avg) / p.avg * 100 : 0;
+    const usableQuote = ['recent','closed'].includes(quoteObservationState(p));
+    const pct = usableQuote && p.avg > 0 ? (p.price - p.avg) / p.avg * 100 : null;
     const w = Math.min(1, (cadValue(p) || 0) / book);
     const t = nxBy[p.id];
     if (t && (t.status === 'contradicted' || t.status === 'unsupported')) push(p.id, 100 + Math.abs(t.delta || 0) * 4, `thesis ${t.status}`, 'red', 'NEXUS verdict');
     if (t && t.delta != null && t.delta < -0.3) push(p.id, 80 + Math.abs(t.delta) * 4, `thesis weakening (${t.delta.toFixed(1)})`, 'red', 'NEXUS · vs last check');
-    if (pct <= -15) push(p.id, 50 + Math.min(35, Math.abs(pct)) * (0.5 + w), `down ${Math.abs(pct).toFixed(0)}% — review the thesis`, 'red', (w * 100).toFixed(0) + '% of book');
-    if (pct >= 100) push(p.id, 60 + w * 20, `up ${pct.toFixed(0)}% — review your exit plan`, 'amber', 'position return');
+    if (pct != null && pct <= -15) push(p.id, 50 + Math.min(35, Math.abs(pct)) * (0.5 + w), `down ${Math.abs(pct).toFixed(0)}% — review the thesis`, 'red', (w * 100).toFixed(0) + '% of book');
+    if (pct != null && pct >= 100) push(p.id, 60 + w * 20, `up ${pct.toFixed(0)}% — review your exit plan`, 'amber', 'position return');
     if (p.status === 'binary') push(p.id, 45, 'binary — pre-plan both outcomes', 'amber', '');
     if (!p.exit || p.exit.length < 20) push(p.id, 28, 'no exit plan set', 'gray', '');
   });
@@ -7985,6 +8001,7 @@ function hydrateTickerWorkspace(tab, ticker) {
   if (tab === 'xray') loadWorkspaceXray(ticker);
   if (tab === 'portfolio') { pvReviewTicker = ticker; setPortfolioMode('review'); }
   if (tab === 'decide') {
+    selectDecideMode('thesis');
     const input = document.getElementById('d-ticker');
     const current = workspaceTicker(input.value);
     input.value = ticker;
@@ -7998,6 +8015,13 @@ function hydrateTickerWorkspace(tab, ticker) {
     document.getElementById('news-ticker-search').value = ticker;
     searchNewsTicker();
   }
+}
+function selectDecideMode(mode) {
+  document.getElementById('pv-decide-thesis').hidden = mode !== 'thesis';
+  document.querySelector('#tab-decide .decide-tools-row').hidden = mode === 'thesis';
+  document.getElementById('decide-sizing-section').hidden = mode !== 'sizing';
+  document.getElementById('opportunity-cost-section').hidden = mode !== 'compare';
+  document.querySelectorAll('[data-decide-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.decideMode === mode)));
 }
 function goDecide(ticker) {
   openTickerWorkspace('decide', ticker);
@@ -8230,14 +8254,14 @@ document.getElementById('dashboard-hero').addEventListener('click', event => {
   const button = event.target.closest('[data-open-portfolio-review]');
   if (button) openPortfolioReview(button.dataset.openPortfolioReview);
 });
-document.getElementById('dashboard-hero').addEventListener('toggle', event => {
-  if (event.target.matches('.pv-dashboard-breakdown') && event.target.open) _hydrateCapitalScores();
-}, true);
+document.getElementById('pv-research-capital').addEventListener('toggle', event => {
+  if (event.target.open) _hydrateCapitalScores();
+});
 function renderDashboardHero() {
   const el = document.getElementById('dashboard-hero');
   if (!el) return;
   // Don't let a background re-render interrupt an in-flight ignite (the 28%→0→28% flash the entry caused).
-  if (!_dashAnimate && _dashIgniteUntil && Date.now() < _dashIgniteUntil) return;
+  if (!_dashAnimate && _dashIgniteUntil && Date.now() < _dashIgniteUntil && pvPortfolioMode !== 'analysis') return;
   const value = portfolioCadValue();
   const goal = appSettings.goalAmount || 100000;
   const goalCcy = appSettings.goalCurrency || 'CAD';
@@ -8272,53 +8296,16 @@ function renderDashboardHero() {
   const hr = new Date().getHours();
   const greet = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ((appSettings.displayName || '').trim() ? `, ${appSettings.displayName.trim()}` : '');
   const dateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-  const logo = (appSettings.userLogo || '').trim();
-
-  // ── Decision zones — de-duplicated from buildActionItems() + catalysts (one fact, one place) ──
-  const all = buildActionItems();
-  const oppItems = all.filter(i => i.title === 'Watchlist entry hit');
-  const nx = window._nexusMemory;
-
-  // Ranking Engine → one ranked "Needs attention" list (replaces the old scattered Act Now zone).
-  const tierColor = { red: 'var(--red)', amber: 'var(--gold,#e0a500)', info: 'var(--blue)', green: 'var(--green)', gray: 'var(--text3)' };
   const held = new Set(positions.map(position => position.id));
-  const attn = rankAttention().filter(entry => held.has(entry.ticker)).slice(0, 3);
+  const attn = rankAttention().filter(entry => held.has(entry.ticker) && entry.tier !== 'gray').slice(0, 3);
   const attnHtml = attn.length
     ? attn.map(entry => `<button type="button" class="pv-today-signal" data-open-portfolio-review="${escapeHtml(entry.ticker)}"><b>${escapeHtml(entry.ticker)}</b><span>${escapeHtml(entry.reason)}</span></button>`).join('')    : '<div class="dash-zone-item"><span class="dash-zone-empty">Nothing needs a decision right now.</span></div>';
 
-  const pulse = nx && nx.pulse;
-  const _dpv = window.__pv || { tier:'free', gating:false };
-  const _freeGated = _dpv.gating && _dpv.tier !== 'pro' && _dpv.tier !== 'pro_plus';
-  const pulseLine = (pulse && pulse.total)
-    ? `<div style="font-size:11px;color:var(--purple,#a78bfa);margin-top:3px;font-weight:600">✦ PLAINVIEW NEXUS · ${pulse.strengthening} strengthening · ${pulse.weakening} weakening across ${pulse.total} thesis${pulse.total === 1 ? '' : 'es'}${nx.health != null ? ` · health ${nx.health}/10` : ''}</div>`
-    : (_freeGated ? `<div style="margin-top:6px;padding:10px 14px;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(167,139,250,.06);cursor:pointer" onclick="showUpgradeModal('NEXUS Judgment')"><div style="font:700 11px/1 var(--mono);letter-spacing:.06em;color:var(--purple,#a78bfa);margin-bottom:4px">✦ PLAINVIEW NEXUS</div><div style="font:400 12px/1.5 var(--sans);color:var(--text2)">AI watches your positions daily, pressure-tests every thesis, and flags what changed. <span style="color:var(--green);font-weight:600;text-decoration:underline">Upgrade to Pro →</span></div></div>` : '');
-
-  // Shared interactive row — same hover-lift + drill-to-X-Ray as the ranked list, so the whole cockpit responds.
-  const drillRow = (ticker, label, sub) => {
-    const click = /^[A-Z0-9.\-]{1,12}$/.test((ticker || '').toString());
-    return `<div class="dash-zone-item attn-row${click ? '' : ' attn-static'}"${click ? ` onclick="attentionDrill('${ticker}')"` : ''}><div style="flex:1;min-width:0">${label}${sub ? `<div style="font-size:10px;color:var(--text3)">${sub}</div>` : ''}</div>${click ? '<span class="attn-go">›</span>' : ''}</div>`;
-  };
-  const oppHtml = oppItems.length
-    ? `<div class="dash-zone-item" style="color:var(--text3);font-size:11px;border-top:none;padding-top:0">${oppItems.length} watchlist name${oppItems.length === 1 ? '' : 's'} at buy-zone</div>`
-      + oppItems.slice(0, 4).map(i => drillRow(i.ticker, `<b>${escapeHtml(i.ticker)}</b> <span style="color:var(--text2)">at or below target</span>`)).join('')
-      + (oppItems.length > 4 ? `<div class="dash-zone-item attn-row" onclick="goTab('watchlist')"><div style="flex:1"><span style="color:var(--text3);font-size:11.5px">+${oppItems.length - 4} more on the Watchlist</span></div><span class="attn-go">›</span></div>` : '')
-    : '<div class="dash-zone-item"><span class="dash-zone-empty">No watchlist entries hit. Set buy targets to get alerts.</span></div>';
-
   const isDated = c => c.date && /^\d{4}-\d{2}-\d{2}/.test(c.date);
   const isFuture = c => isDated(c) && new Date(c.date) - Date.now() > 0;
-  const isPast = c => isDated(c) && new Date(c.date) - Date.now() <= 0;
   const dated = catalysts.filter(isFuture).map(c => ({ ...c, ms: new Date(c.date) - Date.now() })).sort((a, b) => a.ms - b.ms);
   const undated = catalysts.filter(c => !isDated(c));
   const upItems = [...dated, ...undated].slice(0, 6);
-  const pastCount = catalysts.filter(isPast).length;
-  const upHtml = upItems.length
-    ? upItems.map(c => drillRow(c.ticker, `<b>${escapeHtml((c.ticker ? c.ticker + ' — ' : '') + (c.title || c.label || 'catalyst'))}</b> <span style="color:var(--text3)">${isFuture(c) ? countdownText(c.date).text : (c.impact === 'high' ? 'high impact' : 'event-based')}</span>`)).join('')
-      + (pastCount ? `<div class="dash-zone-item" style="opacity:.5"><span style="font-size:11px;color:var(--text3)">${pastCount} past catalyst${pastCount > 1 ? 's' : ''} hidden</span></div>` : '')
-    : '<div class="dash-zone-item"><span class="dash-zone-empty">No catalysts tracked yet.</span></div>';
-
-  const kpi = (label, val, color) => `<div class="dash-kpi"><div class="dash-kpi-l">${label}</div><div class="dash-kpi-v" style="color:${color || 'var(--text)'}">${val}</div></div>`;
-
-  // CAPITAL GATE — rank where the next dollar should go across all tested names (decision stack, gated).
   const _cap = rankCapital();
   const capitalHtml = _cap.length
     ? _cap.slice(0, 6).map((n, i) => _capitalRowHtml(n, i)).join('')
@@ -8326,28 +8313,6 @@ function renderDashboardHero() {
 
   // ── PORTFOLIO HEATMAP — the cockpit's glanceable money-map: every holding as a treemap tile, sized by
   // its share of the book, colored by total return (green up / red down, deeper = bigger move). Click → X-Ray.
-  const hmRows = positions.map(p => {
-    const cad = (p.price || 0) * (p.shares || 0) * ((p.currency === 'USD') ? USD_CAD : 1);
-    const ret = (p.avg > 0) ? (((p.price || 0) - p.avg) / p.avg) * 100 : 0;
-    return { tk: (p.ticker || p.id || '').toString(), cad, ret };
-  }).filter(r => r.cad > 0).sort((a, b) => b.cad - a.cad);
-  const hmTotal = hmRows.reduce((s, r) => s + r.cad, 0) || 1;
-  const hmMax = hmRows.length ? hmRows[0].cad : 1;
-  const heatmapTiles = hmRows.map(r => {
-    const grow = Math.max(1, Math.round((r.cad / hmMax) * 6)); // 1..6 → treemap-ish sizing
-    const pos = r.ret >= 0;
-    const mag = Math.min(1, Math.abs(r.ret) / 40); // saturate intensity at ±40%
-    const alpha = (0.10 + mag * 0.46).toFixed(2);
-    const bg = pos ? `rgba(31,223,100,${alpha})` : `rgba(255,92,92,${alpha})`;
-    const bd = pos ? 'rgba(31,223,100,.5)' : 'rgba(255,92,92,.5)';
-    const click = /^[A-Z0-9.\-]{1,12}$/.test(r.tk);
-    return `<div class="hm-tile${click ? '' : ' flat'}" style="flex-grow:${grow};background:${bg};border-color:${bd}"${click ? ` onclick="attentionDrill('${r.tk}')"` : ''}><div class="hm-tk">${escapeHtml(r.tk)}</div><div class="hm-ch" style="color:${pos ? '#1fdf64' : '#ff5c5c'}">${pos ? '+' : ''}${r.ret.toFixed(1)}%</div><div class="hm-w">${(r.cad / hmTotal * 100).toFixed(0)}% of book</div></div>`;
-  }).join('');
-
-  // ── Command-deck derived bits: winners/losers, the goal-gauge color (= mission pace), the mission pill,
-  // and the upcoming-catalyst timeline. All from data already in scope — no new fetches.
-  const winners = positions.filter(p => ((p.price || 0) - (p.avg || 0)) > 0).length;
-  const losers = positions.filter(p => ((p.price || 0) - (p.avg || 0)) < 0).length;
   const gColor = (mission && mission.cls === 'mission-onpace') ? '#1fdf64' : (mission && mission.cls === 'mission-ambitious') ? '#e0a500' : (mission && mission.cls === 'mission-behind') ? '#ff5c5c' : '#878f9b';
   const gGlow = { '#1fdf64': 'rgba(31,223,100,.45)', '#e0a500': 'rgba(224,165,0,.45)', '#ff5c5c': 'rgba(255,92,92,.45)', '#878f9b': 'rgba(135,143,155,.3)' }[gColor];
   const gOff = (553 * (1 - Math.min(100, pct) / 100)).toFixed(0); // dash-offset for the 88r ring (circ≈553)
@@ -8381,7 +8346,6 @@ function renderDashboardHero() {
   const progWidthStart = (!priced || igniteNow) ? '0' : pct.toFixed(1) + '%';
   const progSub = !priced ? '' : `${pct.toFixed(1)}% of goal · ${remainStr} remaining`;
 
-  const breakdownOpen = el.querySelector('.pv-dashboard-breakdown')?.open || false;
   el.innerHTML = `
     <div class="dd-deck">
       <div class="dd-card dd-l">
@@ -8412,26 +8376,24 @@ function renderDashboardHero() {
         <section class="pv-today-attention" aria-label="What needs your attention"><h2>What needs your attention</h2>${attnHtml}</section>
       </div>
     </div>
-    <details class="pv-dashboard-breakdown"${breakdownOpen ? ' open' : ''}><summary>Portfolio breakdown and upcoming catalysts</summary>
-    <div class="dd-card dd-panel"><div class="dd-panel-h">Upcoming catalysts</div>${timelineHtml}</div>
-    ${pulseLine}
-    ${heatmapTiles ? `<div class="dash-section-h">Portfolio map <span class="m">· ${hmRows.length} holding${hmRows.length === 1 ? '' : 's'} · sized by weight, colored by return · click to X-Ray</span></div><div class="dd-card dd-panel"><div class="dash-heatmap">${heatmapTiles}</div></div>` : ''}
-    <div class="dash-section-h">Capital </div>
-    <div class="dd-card dd-panel"><div class="dd-panel-h">Candidates for new capital <span style="font-size:11px;color:var(--text3);font-weight:400">ranked by Business · Argument · Setup</span></div>${capitalHtml}</div>
-    <div class="dash-section-h">Exposure <span class="m">· where your capital actually sits</span></div>
-    <div class="dd-card dd-panel">
+    `;
+  const analysis = document.getElementById('pv-portfolio-analysis');
+  analysis.innerHTML = `
+    <div class="dd-card dd-panel"><div class="dd-panel-h">Exposure</div>
       <div class="dd-expo-head"><div class="dd-seg">
         <button data-seg="theme" onclick="setDashSeg('theme')">Theme</button>
         <button data-seg="sector" onclick="setDashSeg('sector')">Sector</button>
         <button data-seg="risk" onclick="setDashSeg('risk')">Risk</button>
       </div></div>
       <div id="dd-expo"></div>
-    </div><div class="dd-card dd-panel" id="dd-review"></div></details>`;
+    </div>
+    <div class="dd-card dd-panel" id="dd-review"></div>
+    <details class="pv-tool-disclosure"><summary>Upcoming catalysts</summary><div class="dd-card dd-panel">${timelineHtml}</div></details>`;
+  document.getElementById('pv-research-capital-results').innerHTML = capitalHtml;
   // Exposure re-renders every tick (innerHTML wipes #dd-expo); only animate the bars on dashboard ENTRY.
   const _anim = _dashAnimate; _dashAnimate = false;
   renderDashExposure(window._dashExpoSeg || 'theme', _anim);
   renderDeckReview();
-  if (breakdownOpen) _hydrateCapitalScores();
   if (igniteNow) {
     _dashIgniteUntil = Date.now() + 1600; // protect the sweep from competing re-renders for its duration
     // Ignite: bar fills, gauge ring sweeps, and the numbers count up — fires when live data is ready
@@ -8473,7 +8435,7 @@ function renderDashExposure(seg, animate) {
     ? rows.map(r => { const p = Math.min(100, r.pct).toFixed(0); return `<div class="dd-ebar-row"><div class="dd-ebar-top"><span>${escapeHtml(r.name)}</span><span class="v">C$${Math.round(r.value).toLocaleString('en')} (${r.pct.toFixed(0)}%)</span></div><div class="dd-ebar"><div class="dd-ebar-fill" data-p="${p}" style="width:${animate ? '0' : p + '%'}"></div></div></div>`; }).join('')
     : '<div class="dash-zone-empty">No exposure data yet — add positions with a theme/sector.</div>';
   if (animate) requestAnimationFrame(() => requestAnimationFrame(() => { host.querySelectorAll('.dd-ebar-fill').forEach(f => { f.style.width = f.dataset.p + '%'; }); }));
-  document.querySelectorAll('#dashboard-hero .dd-seg button').forEach(b => b.classList.toggle('on', b.dataset.seg === seg));
+  document.querySelectorAll('#pv-portfolio-analysis .dd-seg button').forEach(b => b.classList.toggle('on', b.dataset.seg === seg));
 }
 function setDashSeg(seg) { window._dashExpoSeg = seg; renderDashExposure(seg, true); }
 
@@ -12007,7 +11969,8 @@ function scanIntelTicker(){
   var inp=document.getElementById('intel-scan-input'), host=document.getElementById('intel-scan-result');
   if(!inp||!host) return;
   var tk=(inp.value||'').trim().toUpperCase();
-  if(!/^[A-Z0-9.\-]{1,8}$/.test(tk)){ host.innerHTML=''; return; }
+  if (!workspaceTicker(tk)) { host.innerHTML=''; return; }
+  document.getElementById('pv-quick-scan').open = true;
   var cand=radarFindCand(tk);
   var inner;
   if(cand){
@@ -14700,8 +14663,9 @@ function goToTab(name) {
 // Onboarding "tailored picks" card → Dashboard, then scroll the recommendations into view so the user lands
 // ON the picks, not at the top of a dense page.
 function goToPicks() {
-  goToTab('dashboard');
-  setTimeout(function(){ var el = document.getElementById('recommendations-area'); if (el) el.scrollIntoView({ behavior:'smooth', block:'center' }); }, 350);
+  goToTab('intel');
+  const el = document.getElementById('recommendations-area');
+  if (el) { const panel = el.closest('details'); if (panel) panel.open = true; el.scrollIntoView({ block:'start' }); }
 }
 function frCard(icon, title, desc, action) {
   return `<button onclick="closeFirstRun();${action}" style="text-align:left;width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
@@ -15484,7 +15448,7 @@ function injectTabTeaser(tabName, featureLabel){
     + '<button onclick="pricingCta(\'pro\')" style="width:100%;padding:12px 0;border:0;border-radius:10px;background:var(--green,#22c55e);color:#0a0b0d;font:700 14px/1 var(--sans,Inter,sans-serif);cursor:pointer;margin-bottom:8px">Upgrade to Pro — $12/mo</button>'
     + '<button onclick="goTab(\'pricing\')" style="background:none;border:0;color:var(--text3,#64748b);font:400 12px/1 var(--sans,Inter,sans-serif);cursor:pointer;text-decoration:underline">Compare all plans</button>'
     + '</div></div>';
-  tab.insertBefore(teaser, tab.firstChild);
+  (document.getElementById('pv-journal-thesis-history') || tab).appendChild(teaser);
 }
 const tickerLinks = document.getElementById('pv-research-links');
 const decideTickerField = document.getElementById('d-ticker');
@@ -15552,8 +15516,13 @@ function showTab(name, btn, skipUrl) {
   document.getElementById('tab-'+name).classList.add('active');
   btn.classList.add('active');
   btn.setAttribute('aria-current', 'page');
-  const activeInMore = workspaceExtra.contains(btn);
-  document.querySelector('[aria-controls="tab-intel"]').classList.toggle('pv-research-current', ['xray','news','sentiment'].includes(name));
+  const subpageOwner = ({watchlist:'portfolio', xray:'intel', news:'intel', sentiment:'intel'})[name];
+  const activeInMore = workspaceExtra.contains(btn) && !subpageOwner;
+  if (subpageOwner) {
+    const owner = document.querySelector('#main-tabs [aria-controls="tab-' + subpageOwner + '"]');
+    owner?.classList.add('active');
+    owner?.setAttribute('aria-current', 'location');
+  }
   const restoreFocus = activeInMore && document.activeElement === btn && workspaceMore.getClientRects().length;
   workspaceMore.classList.toggle('pv-current', activeInMore);
   workspaceMore.textContent = activeInMore ? btn.textContent.trim() : 'More';
@@ -15593,7 +15562,7 @@ function showTab(name, btn, skipUrl) {
   }
   } catch (tabErr) { console.error('[Plainview] Tab ' + name + ' render failed:', tabErr); }
   if (!skipUrl && location.pathname !== TAB_PATHS[name]) window.scrollTo(0, 0);
-  maybeShowCoach(name); // one-time onboarding tip for this section
+
   if (!skipUrl && TAB_PATHS[name]) { try { history.pushState(null, '', TAB_PATHS[name]); } catch (_) {} }
 }
 window.addEventListener('popstate', function(){ try { openTabFromUrl(); } catch (_) {} });
